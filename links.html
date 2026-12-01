@@ -14,9 +14,11 @@
   <meta property="og:url" content="https://paolacorpusfit.com.br/links">
   <meta property="og:title" content="Paola Corpus Fit">
   <meta property="og:description" content="Site, suporte no WhatsApp e TikTok.">
-  <meta property="og:image" content="https://paolacorpusfit.com.br/img/og-real.jpg">
+  <meta property="og:image" content="https://paolacorpusfit.com.br/img/links-capa-produtos.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="img/links-capa.webp" as="image" type="image/webp">
+  <link rel="preload" href="img/links-capa-produtos.webp" as="image" type="image/webp">
   <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -39,8 +41,8 @@
       padding-bottom: max(26px, env(safe-area-inset-bottom)); }
 
     /* Capa com foto real, que se dissolve no fundo */
-    .capa { position: relative; width: 100%; height: 236px; overflow: hidden; }
-    .capa img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .capa { position: relative; width: 100%; aspect-ratio: 1080 / 750; overflow: hidden; }
+    .capa img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
     .capa img { -webkit-mask-image: linear-gradient(180deg, #000 48%, rgba(0, 0, 0, .55) 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 48%, rgba(0, 0, 0, .55) 74%, transparent 100%); }
 
     /* Foto de perfil: o logo, com anel nas cores da marca (como o perfil do Instagram) */
@@ -95,7 +97,6 @@
     @media (min-width: 560px) {
       main { min-height: 0; margin: 40px auto; border-radius: 34px; overflow: hidden; background: rgba(255, 255, 255, .35);
         box-shadow: 0 40px 80px -40px rgba(126, 31, 59, .45), 0 0 0 1px rgba(255, 255, 255, .7); }
-      .capa { height: 250px; }
       footer { padding-top: 34px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -109,7 +110,7 @@
 <body>
   <div class="fundo" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
   <main>
-    <div class="capa"><img src="img/links-capa.webp" alt="Clientes da Paola Corpus Fit usando a cinta" width="960" height="504" fetchpriority="high"></div>
+    <div class="capa"><img src="img/links-capa-produtos.webp" alt="Produtos da Paola Corpus Fit: cinta de zíper, gel termoativo, creme de massagem e sutiãs reforçados" width="1080" height="750" fetchpriority="high"></div>
 
     <div class="perfil">
       <div class="anel" aria-hidden="true"><div class="marca"><b>Paola</b><small>Corpus Fit</small></div></div>
