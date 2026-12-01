@@ -28,6 +28,14 @@
     {
       "source": "/parceiras",
       "destination": "/parceira.html"
+    },
+    {
+      "source": "/links",
+      "destination": "/links.html"
+    },
+    {
+      "source": "/bio",
+      "destination": "/links.html"
     }
   ],
   "headers": [
