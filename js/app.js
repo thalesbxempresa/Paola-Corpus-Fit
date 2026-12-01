@@ -2029,17 +2029,23 @@ function alternarTopo(kit) {
     caixa.classList.remove('com-campanha');
     return;
   }
-  // Quem pede menos movimento no aparelho fica só com a foto
-  if (caixa.dataset.revezando || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (caixa.dataset.revezando) return;
   caixa.dataset.revezando = '1';
   arte.hidden = false;
+  // A arte é a primeira coisa que aparece: assim que carrega, cobre a foto. Depois as duas se revezam.
+  // Quem pede menos movimento no aparelho (ex.: "Reduzir movimento" no iPhone) vê a arte parada, sem troca
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let parado = false;
   ['mouseenter', 'focusin'].forEach((ev) => caixa.addEventListener(ev, () => { parado = true; }));
   ['mouseleave', 'focusout'].forEach((ev) => caixa.addEventListener(ev, () => { parado = false; }));
-  const comecar = () => setInterval(() => {
-    if (parado || document.hidden || arte.hidden) return;
-    caixa.classList.toggle('com-campanha');
-  }, CAMPANHA_TOPO.segundos * 1000);
+  const comecar = () => {
+    caixa.classList.add('com-campanha');
+    if (semMovimento) return;
+    setInterval(() => {
+      if (parado || document.hidden || arte.hidden) return;
+      caixa.classList.toggle('com-campanha');
+    }, CAMPANHA_TOPO.segundos * 1000);
+  };
   const img = $('img', arte);
   if (img.complete && img.naturalWidth) comecar(); else img.addEventListener('load', comecar, { once: true });
 }
