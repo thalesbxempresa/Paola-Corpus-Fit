@@ -7,7 +7,7 @@
   <meta name="description" content="Links da Paola Corpus Fit: site, suporte no WhatsApp e TikTok.">
   <!-- Página do link da bio do Instagram: só os caminhos, sem conteúdo de venda. Fica fora da busca do Google -->
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#F6F0EA">
+  <meta name="theme-color" content="#F7E1E6">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Paola Corpus Fit">
@@ -16,90 +16,140 @@
   <meta property="og:description" content="Site, suporte no WhatsApp e TikTok.">
   <meta property="og:image" content="https://paolacorpusfit.com.br/img/og-real.jpg">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="img/links-capa.webp" as="image" type="image/webp">
   <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     @font-face { font-family: 'Figtree'; src: url('fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
     @font-face { font-family: 'Great Vibes'; src: url('fonts/great-vibes.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-    :root { --areia: #F6F0EA; --areia-2: #EDE3D9; --tinta: #1F1A17; --tinta-2: #5E524B; --tinta-3: #8C7F77; --rosa: #E8A3B4; --rosa-2: #F7DDE3; --vinho: #B03A5B; --whats: #1FAF54; }
+    :root { --areia: #F6F0EA; --tinta: #1F1A17; --tinta-2: #5E524B; --tinta-3: #8C7F77; --rosa: #E8A3B4; --rosa-2: #F7DDE3; --vinho: #B03A5B; --vinho-2: #7E1F3B; --ouro: #E9B96E; --whats: #1FAF54; --fundo: #F8E7EA; }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; min-height: 100vh; min-height: 100dvh; font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta);
-      background: radial-gradient(120% 60% at 50% 0%, var(--rosa-2) 0%, var(--areia) 60%) fixed, var(--areia); -webkit-font-smoothing: antialiased; }
-    main { width: 100%; max-width: 440px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: max(44px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
+      background: linear-gradient(180deg, var(--fundo) 0%, #F6EDE8 55%, var(--areia) 100%) fixed; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 
-    .marca { width: 116px; height: 116px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: #fff;
-      box-shadow: 0 0 0 3px var(--rosa), 0 0 0 8px rgba(232, 163, 180, .25), 0 18px 34px -18px rgba(31, 26, 23, .45); }
-    .marca b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 44px; line-height: .8; color: var(--vinho); }
+    /* Manchas de cor desfocadas no fundo */
+    .fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .fundo span { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+    .fundo .b1 { width: 340px; height: 340px; left: -120px; top: 38%; background: var(--rosa); }
+    .fundo .b2 { width: 300px; height: 300px; right: -110px; top: 70%; background: #F3C7A4; opacity: .45; }
+    .fundo .b3 { width: 260px; height: 260px; right: -60px; top: -60px; background: #D9849B; opacity: .35; }
+
+    main { position: relative; width: 100%; max-width: 460px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; align-items: center;
+      padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+
+    /* Capa com foto real, que se dissolve no fundo */
+    .capa { position: relative; width: 100%; height: 236px; overflow: hidden; }
+    .capa img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .capa img { -webkit-mask-image: linear-gradient(180deg, #000 48%, rgba(0, 0, 0, .55) 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 48%, rgba(0, 0, 0, .55) 74%, transparent 100%); }
+
+    /* Foto de perfil: o logo, com anel nas cores da marca (como o perfil do Instagram) */
+    .perfil { margin-top: -64px; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0 22px; text-align: center; }
+    .anel { width: 124px; height: 124px; border-radius: 50%; padding: 4px; background: conic-gradient(from 210deg, var(--rosa), var(--vinho), var(--ouro), var(--rosa));
+      box-shadow: 0 16px 34px -16px rgba(126, 31, 59, .6); }
+    .marca { width: 100%; height: 100%; border-radius: 50%; display: grid; place-content: center; background: #fff; border: 4px solid #fff; }
+    .marca b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 46px; line-height: .8; color: var(--vinho); }
     .marca small { display: block; margin-top: 6px; padding-left: .34em; font-size: 8.5px; font-weight: 800; letter-spacing: .34em; text-transform: uppercase; }
-    h1 { margin: 20px 0 2px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
-    .arroba { margin: 0; font-size: 15px; color: var(--tinta-3); }
+    h1 { margin: 16px 0 4px; font-size: 23px; font-weight: 800; letter-spacing: -.015em; }
+    .arroba { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14.5px; font-weight: 600; color: var(--tinta-2); }
+    .arroba svg { width: 16px; height: 16px; color: var(--vinho); }
 
-    .links { width: 100%; margin: 30px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-    .botao { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 18px 12px 12px; border-radius: 20px; text-decoration: none; color: inherit;
-      background: #fff; box-shadow: 0 0 0 1.5px rgba(31, 26, 23, .08), 0 14px 26px -20px rgba(31, 26, 23, .55); transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
-    .botao:hover { transform: translateY(-2px); box-shadow: 0 0 0 1.5px rgba(31, 26, 23, .12), 0 18px 30px -20px rgba(31, 26, 23, .6); }
+    .links { width: 100%; margin: 26px 0 0; padding: 0 20px; list-style: none; display: grid; gap: 13px; }
+    .links li { animation: subir .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+    .botao { position: relative; display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 12px 14px 12px 12px; border-radius: 22px; overflow: hidden;
+      text-decoration: none; color: inherit; background: rgba(255, 255, 255, .82); border: 1px solid rgba(255, 255, 255, .95);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 16px 30px -22px rgba(126, 31, 59, .55), 0 2px 6px -3px rgba(31, 26, 23, .12);
+      transition: transform .18s ease, box-shadow .18s ease; -webkit-tap-highlight-color: transparent; }
+    .botao:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 22px 34px -22px rgba(126, 31, 59, .65), 0 2px 6px -3px rgba(31, 26, 23, .12); }
     .botao:active { transform: scale(.985); }
     .botao:focus-visible { outline: 2.5px solid var(--vinho); outline-offset: 3px; }
-    .ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; }
-    .ico svg { width: 26px; height: 26px; }
-    .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ico { flex: none; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; }
+    .ico svg { width: 25px; height: 25px; }
+    .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
     .txt b { font-size: 17px; font-weight: 800; line-height: 1.2; }
     .txt small { font-size: 13.5px; color: var(--tinta-2); line-height: 1.3; }
-    .seta { flex: none; width: 20px; height: 20px; color: var(--tinta-3); }
+    .seta { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(176, 58, 91, .08); color: var(--vinho); }
+    .seta svg { width: 17px; height: 17px; }
 
-    .site { background: var(--tinta); color: #fff; box-shadow: 0 18px 30px -18px rgba(31, 26, 23, .75); }
-    .site .ico { background: rgba(255, 255, 255, .12); color: var(--rosa); }
-    .site small, .site .seta { color: rgba(255, 255, 255, .72); }
-    .suporte .ico { background: #E6F6EC; color: var(--whats); }
-    .grupo { background: var(--rosa-2); }
-    .grupo .ico { background: #fff; color: var(--vinho); }
-    .tiktok .ico { background: #111; color: #fff; }
+    /* Botão principal: o site, em vinho, com um brilho que passa de vez em quando */
+    .site { color: #fff; border-color: transparent; background: linear-gradient(135deg, #C24A6C 0%, var(--vinho) 45%, var(--vinho-2) 100%);
+      box-shadow: 0 18px 32px -18px rgba(126, 31, 59, .85), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    .site .ico { background: rgba(255, 255, 255, .16); color: #fff; }
+    .site small { color: rgba(255, 255, 255, .8); }
+    .site .seta { background: rgba(255, 255, 255, .18); color: #fff; }
+    .site::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); animation: brilho 5.5s ease-in-out 1.4s infinite; }
+    .suporte .ico { background: linear-gradient(160deg, #3BD16F, var(--whats)); color: #fff; box-shadow: 0 8px 16px -10px rgba(31, 175, 84, .9); }
+    .grupo .ico { background: linear-gradient(160deg, var(--rosa), var(--vinho)); color: #fff; }
+    .tiktok .ico { background: #111; color: #fff; box-shadow: 0 8px 16px -10px rgba(0, 0, 0, .8); }
     .tiktok .ico svg { width: 22px; height: 22px; filter: drop-shadow(-1.2px -1px 0 #25F4EE) drop-shadow(1.2px 1px 0 #FE2C55); }
 
-    footer { margin-top: auto; padding-top: 40px; font-size: 12px; color: var(--tinta-3); text-align: center; }
-    @media (prefers-reduced-motion: reduce) { .botao { transition: none; } .botao:hover { transform: none; } }
+    footer { margin-top: auto; padding-top: 38px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--tinta-3); font-size: 12px; }
+    footer b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 26px; line-height: 1; color: var(--vinho); opacity: .85; }
+
+    @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes brilho { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+
+    /* Computador: a página vira um cartão no meio da tela */
+    @media (min-width: 560px) {
+      main { min-height: 0; margin: 40px auto; border-radius: 34px; overflow: hidden; background: rgba(255, 255, 255, .35);
+        box-shadow: 0 40px 80px -40px rgba(126, 31, 59, .45), 0 0 0 1px rgba(255, 255, 255, .7); }
+      .capa { height: 250px; }
+      footer { padding-top: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .links li { animation: none; }
+      .site::after { display: none; }
+      .botao { transition: none; }
+      .botao:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="fundo" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
   <main>
-    <div class="marca" aria-hidden="true"><b>Paola</b><small>Corpus Fit</small></div>
-    <h1>Paola Corpus Fit</h1>
-    <p class="arroba">@paolacorpusfit</p>
+    <div class="capa"><img src="img/links-capa.webp" alt="Clientes da Paola Corpus Fit usando a cinta" width="960" height="504" fetchpriority="high"></div>
+
+    <div class="perfil">
+      <div class="anel" aria-hidden="true"><div class="marca"><b>Paola</b><small>Corpus Fit</small></div></div>
+      <h1>Paola Corpus Fit</h1>
+      <p class="arroba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>@paolacorpusfit</p>
+    </div>
 
     <ul class="links">
-      <li>
+      <li style="--i: 0">
         <a class="botao site" href="https://paolacorpusfit.com.br/?utm_source=instagram&amp;utm_medium=bio">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
           <span class="txt"><b>Acessar o site</b><small>paolacorpusfit.com.br</small></span>
-          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
         </a>
       </li>
-      <li>
+      <li style="--i: 1">
         <a class="botao suporte" href="https://wa.me/5522988335778?text=Oi%2C%20Paola!%20Vim%20pelo%20Instagram%20e%20preciso%20de%20ajuda." rel="noopener">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></span>
           <span class="txt"><b>Suporte no WhatsApp</b><small>Fale com a Paola</small></span>
-          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
         </a>
       </li>
       <!-- Grupo do WhatsApp: tire o "hidden" quando o link do convite (chat.whatsapp.com/...) estiver no href -->
-      <li hidden>
+      <li style="--i: 2" hidden>
         <a class="botao grupo" href="#" rel="noopener">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.6a4.6 4.6 0 0 1 4.7 4.9"/></svg></span>
           <span class="txt"><b>Grupo do WhatsApp</b><small>Entre no grupo da Paola</small></span>
-          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
         </a>
       </li>
-      <li>
+      <li style="--i: 3">
         <a class="botao tiktok" href="https://www.tiktok.com/@paolalopes032" rel="noopener">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span>
           <span class="txt"><b>TikTok</b><small>@paolalopes032</small></span>
-          <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
         </a>
       </li>
     </ul>
 
-    <footer>© 2026 Paola Corpus Fit</footer>
+    <footer><b>Paola</b><span>© 2026 Paola Corpus Fit</span></footer>
   </main>
 </body>
 </html>
