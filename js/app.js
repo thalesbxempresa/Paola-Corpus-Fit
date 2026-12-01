@@ -2011,6 +2011,37 @@ function preencherValores() {
     faq: `<summary>Preciso pagar no site?</summary><p>Não. Você envia o pedido pelo WhatsApp e só paga depois de falar com a Paola: no Pix (com ${pctPix()} de desconto) ou no ${textoCartao()}. Ela envia de ${cidade} para todo o Brasil.</p>`,
   };
   $$('[data-texto-site]').forEach((el) => { el.innerHTML = textos[el.dataset.textoSite]; });
+  alternarTopo(kit);
+}
+
+// Topo da página inicial: a foto do kit e a arte da campanha se revezam.
+// A arte tem o preço escrito na imagem: ela só aparece enquanto o kit custar isso no painel (com frete grátis) e até o fim da campanha.
+// Mudou o preço ou acabou o prazo, o topo volta a ser só a foto, sem precisar mexer em nada
+const CAMPANHA_TOPO = { ate: '2026-12-25T23:59:59-03:00', preco: 479.99, de: 1089, segundos: 5 };
+function alternarTopo(kit) {
+  const caixa = $('.hero-foto.hero-combo');
+  const arte = caixa && $('.hero-campanha', caixa);
+  if (!arte) return;
+  const vale = Math.abs(kit.preco - CAMPANHA_TOPO.preco) < 0.005 && Number(kit.de) === CAMPANHA_TOPO.de && kit.preco >= LOJA.freteGratis
+    && Date.now() <= Date.parse(CAMPANHA_TOPO.ate);
+  if (!vale) {
+    arte.hidden = true;
+    caixa.classList.remove('com-campanha');
+    return;
+  }
+  // Quem pede menos movimento no aparelho fica só com a foto
+  if (caixa.dataset.revezando || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  caixa.dataset.revezando = '1';
+  arte.hidden = false;
+  let parado = false;
+  ['mouseenter', 'focusin'].forEach((ev) => caixa.addEventListener(ev, () => { parado = true; }));
+  ['mouseleave', 'focusout'].forEach((ev) => caixa.addEventListener(ev, () => { parado = false; }));
+  const comecar = () => setInterval(() => {
+    if (parado || document.hidden || arte.hidden) return;
+    caixa.classList.toggle('com-campanha');
+  }, CAMPANHA_TOPO.segundos * 1000);
+  const img = $('img', arte);
+  if (img.complete && img.naturalWidth) comecar(); else img.addEventListener('load', comecar, { once: true });
 }
 
 // Depois de uma atualização automática do catálogo, a página volta ao topo (e não ao ponto onde o navegador a deixou)

@@ -716,6 +716,10 @@ body.travado .zap-flutuante { display: none; }
 /* Foto do combo no topo (quadrada: recorta bem no celular e no PC) */
 .hero-foto.hero-combo img { object-position: center 30%; }
 .etiqueta-preco s { color: var(--tinta-3); }
+/* Arte da campanha por cima da foto, revezando (o app.js liga e desliga). Cobre a etiqueta e o título, que continuam no HTML */
+.hero-campanha { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.hero-foto.hero-combo .hero-campanha img { object-position: center; animation: none; }
+.hero-foto.com-campanha .hero-campanha { opacity: 1; }
 
 .hero-nota { margin-top: 12px; font-size: 14px; color: var(--tinta-2); }
 section[id] { scroll-margin-top: 84px; }

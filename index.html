@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://paolacorpusfit.com.br/img/og-real.jpg">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/estilo.css?v=19">
+  <link rel="stylesheet" href="css/estilo.css?v=20">
 </head>
 <body data-pagina="inicio">
   <div id="topo"></div>
@@ -33,6 +33,11 @@
               <span class="selo-hero">Kit completo · 5 produtos</span>
               <h1 class="titulo">Adeus, pochete!</h1>
             </div>
+            <!-- Arte da campanha: reveza com a foto. Só aparece quando o app.js libera (preço do kit e prazo) -->
+            <picture class="hero-campanha" hidden>
+              <source media="(min-width: 900px)" srcset="img/natal-computador.webp" width="1600" height="1300">
+              <img src="img/natal-celular.webp" alt="Oferta de Natal: Kit Completo com 5 produtos, de R$ 1.089 por R$ 479,99, com frete grátis" width="1080" height="1350" loading="lazy" decoding="async">
+            </picture>
           </a>
           <div class="hero-painel">
             <p class="frase">Fechou o zíper, a cintura aparece na hora. A cinta de 30 barbatanas <em>não dobra, não enrola e não machuca.</em> Com 2 sutiãs, gel e creme no mesmo kit.</p>
@@ -233,6 +238,6 @@
   <script src="js/frete.js?v=1"></script>
   <script src="js/config.js"></script>
   <script src="js/catalogo.js?v=12"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>
