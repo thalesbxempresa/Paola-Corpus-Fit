@@ -208,6 +208,12 @@ const PRAIA = [
 const FOCOS_PRAIA = [['todos', 'Todos'], ['barriga', 'Segura a barriga'], ['busto', 'Sustenta o busto'], ['bumbum', 'Valoriza o bumbum']];
 const TAMANHOS_PRAIA = TABELA.map((x) => x.t);
 
-// Avaliações reais das clientes (com autorização). Vazio: o site mostra só o convite para ver as clientes no Instagram
-// Formato: { foto: 'img/...', nome, cidade, tam, calca, produto, texto }
+// Depoimentos reais de clientes. Só aparecem no site os que têm a data da autorização; vazio, a seção fica escondida.
+// Como a Paola pede e autoriza:
+// 1. Pede pelo WhatsApp, a quem já recebeu, um texto curto sobre a cinta e, se ela quiser, uma foto (pode ser sem o rosto).
+// 2. A cliente responde por escrito: "Autorizo a Paola Corpus Fit a publicar meu depoimento e minha foto no site e nas
+//    redes, com meu primeiro nome e minha cidade." A Paola guarda o print dessa conversa.
+// 3. Manda o texto, a foto e a data da autorização para entrar aqui; se a cliente pedir para tirar, sai no mesmo dia.
+// Formato: { nome: 'primeiro nome', cidade, texto, produto, calca, tam, foto: 'img/...', autorizado_em: 'AAAA-MM-DD' }
+// Não preencher com exemplo.
 const AVALIACOES = [];

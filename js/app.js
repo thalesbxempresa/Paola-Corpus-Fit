@@ -195,8 +195,21 @@ function freteResultadoHTML(c, produtos) {
   return `${fr.gratis ? '<b class="fc-gratis">Frete grátis</b>' : `<b>${brl(fr.valor)}</b> de frete`}${lugar ? ` para ${esc(lugar)}` : ''} · ${textoPrazo(fr.dias)}${fr.gratis || !Number.isFinite(LOJA.freteGratis) ? '' : `. Grátis acima de ${brlLimpo(LOJA.freteGratis)}`}`;
 }
 // Caixa "Frete e prazo" (produto e carrinho)
-const freteCaixaHTML = (id, cep = '') => `<form class="frete-calc" data-frete-form novalidate>
+// Prazo por estado, direto da tabela de frete do painel, para ela ver antes de digitar o CEP.
+// Sem o prazo de postagem conta a partir da postagem; com ele, vira data para quem paga hoje
+function prazosPorEstadoHTML() {
+  const faixas = (LOJA.frete && Array.isArray(LOJA.frete.faixas) ? LOJA.frete.faixas : []).filter((x) => Array.isArray(x.ufs) && x.ufs.length && Number.isInteger(x.dias));
+  if (!faixas.length) return '';
+  const postagem = prazoPostagem();
+  const linhas = faixas.map((x) => `<li><b>${esc(x.ufs.join(', '))}</b><span>${postagem === null ? `até ${diasUteis(x.dias)}` : `até ${dataChegada(x.dias + postagem)}`}</span></li>`).join('');
+  const nota = postagem === null
+    ? 'Dias úteis depois da postagem, pelos Correios (PAC). Com o CEP, você vê o valor e o prazo do seu endereço.'
+    : 'Data para quem paga hoje, contando dias úteis e o prazo para a Paola postar. Com o CEP, você vê o valor do frete.';
+  return `<div class="fc-prazos"><p class="fc-prazos-tit">Prazo de entrega por estado</p><ul>${linhas}</ul><small>${nota}</small></div>`;
+}
+const freteCaixaHTML = (id, cep = '', comPrazos = false) => `<form class="frete-calc" data-frete-form novalidate>
     <label class="fc-rotulo" for="${id}">${I.caminhao}Frete e prazo</label>
+    ${comPrazos ? prazosPorEstadoHTML() : ''}
     <div class="fc-linha"><input id="${id}" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" value="${esc(mascaraCep(cep))}"><button class="btn btn-claro" type="submit">Calcular</button></div>
     <p class="fc-res" data-frete-res aria-live="polite"></p>
     <a class="link-tam fc-nao-sei" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
@@ -1431,20 +1444,38 @@ function ligarComparadores() {
   });
 }
 
-// ---------------- Avaliações ----------------
-// Sem avaliação real cadastrada, a seção da página do produto fica escondida
-function mostrarAvaliacoes() {
-  $('#avaliacoes').innerHTML = avaliacoesHTML();
-  $$('[data-so-avaliacoes]').forEach((el) => { el.hidden = !AVALIACOES.length; });
+// ---------------- Confiança perto do preço ----------------
+// Só fatos que o site já sustenta: forma de pagamento, desistência e troca (trocas.html) e a loja com CNPJ.
+// Sem avaliação, número de clientes ou selo. A rua não aparece aqui: há dois endereços em uso (site e TikTok)
+function confiancaHTML() {
+  const itens = [
+    [I.escudo, pagaNoSite()
+      ? `Pagamento pelo Mercado Pago: Pix com ${pctPix()} de desconto ou ${textoCartao()}`
+      : `Pix com ${pctPix()} de desconto ou ${textoCartao()}`],
+    [I.ok, 'Até 7 dias do recebimento para desistir. Se o tamanho não servir, a Paola combina a troca com você. <a href="trocas.html">Trocas e devoluções</a>'],
+  ];
+  const doc = documentoBonito(LOJA.documento);
+  if (/^CNPJ /.test(doc)) itens.push([I.pessoa, `Loja de ${esc(LOJA.cidade)} · ${esc(doc)}`]);
+  return `<ul class="confianca">${itens.map(([ico, t]) => `<li>${ico}<span>${t}</span></li>`).join('')}</ul>`;
 }
-function avaliacoesHTML() {
-  return AVALIACOES.map((a) => `<article class="avaliacao">
-    ${a.foto ? `<img src="${a.foto}" alt="Foto enviada pela cliente" loading="lazy">` : ''}
+
+// ---------------- Depoimentos ----------------
+// Só entra depoimento real com a data da autorização registrada (veja o passo a passo em dados.js).
+// Sem nenhum, a seção fica escondida. Nada de estrelas ou nota: a cliente não deu nota
+const depoimentosValidos = () => AVALIACOES.filter((a) => a && String(a.texto || '').trim() && String(a.nome || '').trim()
+  && /^\d{4}-\d{2}-\d{2}$/.test(String(a.autorizado_em || '')));
+function mostrarAvaliacoes() {
+  const lista = depoimentosValidos();
+  $('#avaliacoes').innerHTML = avaliacoesHTML(lista);
+  $$('[data-so-avaliacoes]').forEach((el) => { el.hidden = !lista.length; });
+}
+function avaliacoesHTML(lista = depoimentosValidos()) {
+  return lista.map((a) => `<article class="avaliacao">
+    ${a.foto ? `<img src="${esc(a.foto)}" alt="Foto enviada pela cliente, com autorização" loading="lazy">` : ''}
     <div class="av-corpo">
-      <div class="av-topo"><span class="estrelas" aria-label="5 de 5 estrelas">★★★★★</span></div>
-      <p>“${a.texto}”</p>
-      <div class="av-quem"><b>${a.nome}</b> · ${a.cidade}</div>
-      <div class="av-compra">Veste calça ${a.calca} · usa o ${a.tam} · comprou ${a.produto}</div>
+      <p>“${esc(a.texto)}”</p>
+      <div class="av-quem"><b>${esc(a.nome)}</b>${a.cidade ? ` · ${esc(a.cidade)}` : ''}</div>
+      ${a.produto ? `<div class="av-compra">${a.calca ? `Veste calça ${esc(a.calca)} · ` : ''}${a.tam ? `usa o ${esc(a.tam)} · ` : ''}comprou ${esc(a.produto)}</div>` : ''}
     </div>
   </article>`).join('');
 }
@@ -1569,6 +1600,7 @@ function telaProduto() {
         <h1>${it.nome}</h1>
         ${it.frase ? `<p class="frase">${it.frase}</p>` : ''}
         ${precoHTML}
+        ${vende && temPreco(it) ? confiancaHTML() : ''}
         ${vemNoKit}
         ${versoes}
         ${vende && it.escolha ? `<div class="grupo" id="escolha"><div class="grupo-titulo">Qual você quer junto?</div>${escolhaHTML(it, extra)}</div>` : ''}
@@ -1580,7 +1612,7 @@ function telaProduto() {
         <button class="btn btn-preto btn-bloco btn-pedir" type="button" id="adicionar">${textoBotao(it)}</button>
         <button class="btn btn-claro btn-bloco" type="button" id="adicionar-so" style="margin-top:10px">Adicionar ao carrinho</button>
         ${usaTam ? notaPedido() : ''}
-        ${freteLigado() ? freteCaixaHTML('fc-produto', lerCepFrete().cep) : ''}` :`<div class="grupo"><div class="grupo-titulo">Leve nos combos</div><div class="kits">${kitsCom(it.id).map(cardKit).join('')}</div></div>
+        ${freteLigado() ? freteCaixaHTML('fc-produto', lerCepFrete().cep, true) : ''}` :`<div class="grupo"><div class="grupo-titulo">Leve nos combos</div><div class="kits">${kitsCom(it.id).map(cardKit).join('')}</div></div>
         <a class="btn btn-claro btn-bloco" href="${LOJA.whatsapp}" target="_blank" rel="noopener" style="margin-top:14px">${I.whats}Perguntar no WhatsApp</a>`}
         ${it.pontos ? `<ul class="pontos-prod">${it.pontos.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
         ${junto}

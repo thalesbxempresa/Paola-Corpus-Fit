@@ -1138,3 +1138,17 @@ body.travado .barra-carrinho, body.com-barra .barra-carrinho { display: none; }
   .pc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pc-kpi-largo { grid-column: auto; }
 }
+/* Confiança perto do preço: só fatos (pagamento, desistência e troca, loja com CNPJ) */
+.confianca { list-style: none; margin: 12px 0 0; padding: 12px 14px; display: grid; gap: 8px; border-radius: 16px; background: var(--branco); box-shadow: inset 0 0 0 1px var(--areia-2); }
+.confianca li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; color: var(--tinta-2); }
+.confianca li svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ok); }
+.confianca a { color: var(--vinho); font-weight: 700; }
+
+/* Prazo por estado antes do CEP, na caixa de frete do produto */
+.fc-prazos { margin: 4px 0 12px; }
+.fc-prazos-tit { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--tinta); }
+.fc-prazos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fc-prazos li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 1.35; }
+.fc-prazos li b { font-weight: 700; color: var(--tinta-2); }
+.fc-prazos li span { flex: none; font-weight: 800; color: var(--tinta); }
+.fc-prazos small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--tinta-3); }
