@@ -843,10 +843,13 @@ function finalizar() {
   // Pelo CEP, o endereço se preenche sozinho (ViaCEP, serviço público e gratuito); se falhar, ela digita
   const status = $('[data-status]', m);
   let ultimoCep = '';
+  // CEP de onde veio o endereço guardado: se ela trocar o CEP, a rua, o bairro e a cidade antigos não podem ficar
+  const cepDoEndereco = String(cliente.cep || '').replace(/\D/g, '');
   form.cep.addEventListener('input', async () => {
     const d = form.cep.value.replace(/\D/g, '').slice(0, 8);
     form.cep.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
     if (d.length !== 8 || d === ultimoCep) return;
+    if (ultimoCep || (cepDoEndereco && cepDoEndereco !== d)) ['rua', 'bairro', 'cidade', 'uf'].forEach((c) => { form[c].value = ''; });
     ultimoCep = d;
     status.textContent = 'Buscando endereço…';
     try {
@@ -917,8 +920,9 @@ function finalizar() {
       enviarWhatsApp(textoPedido(pedido), 'A Paola confere seu tamanho e te envia o link de pagamento', pedido.numero, pedido.id);
       setTimeout(ligarPedidosDaConta, 3000);
     };
-    if (temConta() && !Catalogo.conta.atual()) pedirConta(d, noSite, fechar);
-    else fechar($('.btn-pedir', form));
+    // Sem tela de conta no meio do caminho: a compra vai direto para o pagamento.
+    // A conta continua em "Entrar ou criar conta"; pedido feito neste aparelho entra nela depois, sozinho
+    fechar($('.btn-pedir', form));
   });
 }
 
