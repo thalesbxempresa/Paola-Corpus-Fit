@@ -181,6 +181,7 @@ const Local = {
     estado.catalogo.estoque = { itens };
     await this.salvarCatalogo(estado.catalogo);
   },
+  async funil() { return null; },
   async eventos() {
     const proprios = Object.entries(lerJSON('pcf-eventos', {})).flatMap(([dia, t]) => Object.entries(t).map(([tipo, total]) => ({ dia, tipo, total })));
     const ex = lerJSON(EXEMPLOS, null);
@@ -323,6 +324,11 @@ const Nuvem = (() => {
     async desfazerPagamentoParceira(id) { return checar(await sb.rpc('admin_parceira_desfazer', { p_pagamento: id })); },
     async excluirParceira(id) { return checar(await sb.rpc('admin_parceira_excluir', { p_parceira: id })); },
     async eventos() { return checar(await sb.from('eventos_dia').select('*').limit(4000)); },
+    // Funil por página e origem (supabase/funil-origem.sql). Sem a migração aplicada, volta null
+    async funil() {
+      const { data, error } = await sb.rpc('admin_funil', { p_dias: 400 });
+      return error ? null : data;
+    },
     async lerBanco() {
       const itens = checar(await sb.from('itens').select('*').order('id'));
       const cfg = checar(await sb.from('loja_config').select('dados').eq('id', 1).maybeSingle());
@@ -591,7 +597,7 @@ async function abrirPainel() {
 let ultimaCarga = 0;
 let pedidoMaisNovo = 0; // Data do pedido mais recente já visto, para perceber quando chega outro
 const carregarDados = async () => {
-  [estado.pedidos, estado.eventos] = await Promise.all([Banco.pedidos(), Banco.eventos()]);
+  [estado.pedidos, estado.eventos, estado.funil] = await Promise.all([Banco.pedidos(), Banco.eventos(), Banco.funil().catch(() => null)]);
   ultimaCarga = Date.now();
   estado.pedidos.forEach((p) => { pedidoMaisNovo = Math.max(pedidoMaisNovo, new Date(p.data).getTime()); });
   atualizarSelo();
@@ -1132,6 +1138,28 @@ function fazerHTML() {
   <h2 class="pn-titulo-secao">Como estão as vendas</h2>`;
 }
 
+// De onde vêm as visitas: contadores por origem (medir.js). Aparelhos da equipe não entram
+const ORIGENS = { bio: 'Bio do Instagram', instagram: 'Instagram (outros)', tiktok: 'TikTok', parceira: 'Link de parceira', direto: 'Direto', outra: 'Outros sites' };
+function funilOrigemHTML(iniDia) {
+  if (!Array.isArray(estado.funil)) {
+    return Banco.modo === 'supabase' ? '<section class="pn-card"><h2>De onde vêm as visitas</h2><p class="pn-nota">A medição por origem ainda não foi ligada no banco.</p></section>' : '';
+  }
+  const linhas = estado.funil.filter((e) => e.dia >= iniDia);
+  const soma = (f) => linhas.filter(f).reduce((t, e) => t + Number(e.total), 0);
+  const etapas = (f) => ['visita', 'sacola', 'checkout', 'pagamento'].map((tipo) => soma((e) => f(e) && e.tipo === tipo));
+  const porOrigem = Object.keys(ORIGENS).map((o) => [ORIGENS[o], etapas((e) => e.origem === o)]).filter(([, v]) => v.some(Boolean));
+  const porCupom = [...new Set(linhas.filter((e) => e.origem === 'parceira' && e.cupom).map((e) => e.cupom))]
+    .map((c) => [`↳ cupom ${esc(c)}`, etapas((e) => e.cupom === c)]);
+  const paginas = [['links', 'Links da bio'], ['inicio', 'Início'], ['loja', 'Loja'], ['produto', 'Produto']]
+    .map(([p, nome]) => `${nome} ${num(soma((e) => e.tipo === 'pagina' && e.pagina === p))}`).join(' · ');
+  const linha = ([nome, v]) => `<tr><td>${nome}</td>${v.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`;
+  return `<section class="pn-card"><h2>De onde vêm as visitas</h2>
+    ${porOrigem.length ? `<div class="pn-tabela"><table>
+      <thead><tr><th>Origem</th><th>Visitas</th><th>Carrinho</th><th>Finalizou</th><th>Foi pagar</th></tr></thead>
+      <tbody>${porOrigem.map(linha).join('')}${porCupom.map(linha).join('')}</tbody></table></div>` : VAZIO_GRAFICO('Ainda sem visitas medidas neste período.')}
+    <p class="pn-nota">Visitas por página: ${paginas}. Aparelhos da equipe não contam: o painel logado neste aparelho ou o site aberto uma vez com ?equipe=1.</p></section>`;
+}
+
 function desenharResumo(alvo) {
   const { ini, fim, iniAntes } = recorte(estado.periodo);
   const entre = (a, b) => (p) => { const d = new Date(p.data); return d >= a && d <= b; };
@@ -1221,6 +1249,7 @@ function desenharResumo(alvo) {
     <div class="pn-grade-2">
       <section class="pn-card"><h2>Do clique ao pagamento</h2>${etapas[0][1] || m.registrados ? barrasHTML(funil) : VAZIO_GRAFICO('Sem movimento neste período.')}
         ${Banco.modo === 'local' ? '<p class="pn-nota">Sem o Supabase, as visitas contam só este navegador.</p>' : ''}</section>
+      ${funilOrigemHTML(iniDia)}
       <section class="pn-card"><h2>Mais vendidos</h2>${ranking.length ? barrasHTML(ranking) : VAZIO_GRAFICO('Aparece quando houver venda paga.')}</section>
       <section class="pn-card"><h2>Tamanhos mais pedidos</h2><div id="g-tamanhos">${validos.length ? '' : VAZIO_GRAFICO('Sem pedidos neste período.')}</div><p class="pn-nota">Ajuda a decidir o que repor. Pedidos cancelados não entram.</p></section>
       <section class="pn-card"><h2>Forma de pagamento</h2>

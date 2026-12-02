@@ -910,6 +910,7 @@ function finalizar() {
           const destino = await Catalogo.pagar(pedido);
           // O pedido já está no banco: entra na conta antes de trocar de página, sem segurar a cliente se demorar
           await Promise.race([ligarPedidosDaConta(), new Promise((ok) => { setTimeout(ok, 2500); })]);
+          Catalogo.evento('pagamento');
           location.href = destino;
           return;
         } catch (ex) {
@@ -1238,6 +1239,12 @@ function avisoEsgotado(it, n) {
   const outra = cintasAVenda().find((x) => !pecasComTamanho(it).includes(x) && !tamanhoEsgotado(x, t));
   return `<b>O tamanho ${t} acabou nesta opção.</b> ${outra ? `Ainda tem na <a href="produto.html?id=${outra.id}&calca=${n}">cinta de ${outra.barbatanas} barbatanas</a>. ` : ''}<a href="${LOJA.whatsapp}" target="_blank" rel="noopener">Falar com a Paola</a>`;
 }
+// Dúvida no tamanho: abre o WhatsApp da Paola com a mensagem pronta (produto e, se já escolheu, o número)
+const zapTamanho = (it, n) => {
+  const linha = n && tamanhoPorCalca(n);
+  const texto = `Oi, Paola! Estou vendo no site: ${it ? it.nome : 'as cintas'}. Fiquei em dúvida no tamanho.${n ? ` Visto calça ${n}${linha ? ` e o site indicou o ${linha.t}` : ''}.` : ''}`;
+  return LOJA.whatsappNumero ? `https://wa.me/${LOJA.whatsappNumero}?text=${encodeURIComponent(texto)}` : LOJA.whatsapp;
+};
 // it: o produto em questão, para riscar os tamanhos que acabaram. Sem ele (tabela de medidas), mostra todos
 function calcaHTML(sel = lerCalca(), it = null) {
   const fora = calcaEsgotada(it, sel);
@@ -1249,7 +1256,7 @@ function calcaHTML(sel = lerCalca(), it = null) {
     }).join('')}</div>
     <div class="tam-res"${linha ? '' : ' hidden'}><span class="letra">${linha ? linha.t : ''}</span><div><b>Seu tamanho é <span data-letra>${linha ? linha.t : ''}</span></b><small>Para quem veste calça <span data-faixa>${linha ? faixaCalca(linha) : ''}</span></small><small class="tam-estoque" data-estoque>${linha ? textoEstoque(it, linha.t) : ''}</small></div></div>
     <p class="tam-fora" role="status"${fora ? '' : ' hidden'}>${fora ? avisoEsgotado(it, sel) : ''}</p>
-    <p class="dica-tam">Veste menos de 36 ou mais de 52? <a href="${LOJA.whatsapp}" target="_blank" rel="noopener">Fale com a Paola</a></p>
+    <a class="tam-zap" href="${esc(zapTamanho(it, linha ? Number(sel) : null))}" target="_blank" rel="noopener" data-tam-zap>${I.whats}<span><b>Dúvida no tamanho? Chame a Paola no WhatsApp</b><small>Ela confere com você antes de enviar. Vale também para quem veste menos de 36 ou mais de 52.</small></span></a>
   </div>`;
 }
 function ligarCalca(raiz, aoMudar, it = null) {
@@ -1271,6 +1278,8 @@ function ligarCalca(raiz, aoMudar, it = null) {
       const est = $('[data-estoque]', res);
       if (est) est.textContent = textoEstoque(it, linha.t);
     }
+    const zap = $('[data-tam-zap]', raiz);
+    if (zap) zap.href = zapTamanho(it, n);
     // Número que acabou não vale para a compra, mas fica guardado: ela pode tentar em outro produto
     if (aoMudar) aoMudar(sem ? null : n, linha);
   }));
@@ -2138,6 +2147,8 @@ Catalogo.pronto.then(() => {
   ligarMovimento();
   // Quem veio acompanhar ou pagar um pedido já comprou: não conta como visita no funil de vendas
   if (!['acompanhar', 'pagamento', 'conta', 'parceira'].includes(document.body.dataset.pagina)) Catalogo.evento('visita');
+  // Quantas visitas passam por cada página da vitrine (uma vez por visita e página)
+  if (['inicio', 'loja', 'produto', 'praia'].includes(document.body.dataset.pagina)) Catalogo.evento('pagina');
   if (document.body.dataset.pagina !== 'parceira') cupomDoLink();
   // Pedido feito neste aparelho que ainda não entrou na conta (a página de Minha conta já faz isso sozinha)
   if (document.body.dataset.pagina !== 'conta') ligarPedidosDaConta();

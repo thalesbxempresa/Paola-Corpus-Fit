@@ -1152,3 +1152,10 @@ body.travado .barra-carrinho, body.com-barra .barra-carrinho { display: none; }
 .fc-prazos li b { font-weight: 700; color: var(--tinta-2); }
 .fc-prazos li span { flex: none; font-weight: 800; color: var(--tinta); }
 .fc-prazos small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--tinta-3); }
+
+/* Dúvida no tamanho: atalho para o WhatsApp da Paola, junto dos números */
+.tam-zap { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 11px 14px; border-radius: 16px; background: #E9F7EE; border: 1px solid #CDEBD7; color: var(--tinta); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tam-zap svg { flex: none; width: 26px; height: 26px; color: #1FAF54; }
+.tam-zap b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+.tam-zap small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
+.tam-zap:focus-visible { outline: 2.5px solid var(--vinho); outline-offset: 3px; }

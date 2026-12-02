@@ -80,6 +80,12 @@ const Catalogo = (() => {
 
   // Contadores por dia, sem nada que identifique a pessoa. Cada etapa conta uma vez por sessão.
   function evento(tipo) {
+    // Com o banco ligado, quem conta é o medir.js (página e origem da visita; equipe fica de fora)
+    if (ligado && window.Medir) {
+      window.Medir.evento(tipo);
+      return;
+    }
+    if (!['visita', 'sacola', 'checkout'].includes(tipo)) return;
     try {
       if (sessionStorage.getItem(`pcf-ev-${tipo}`)) return;
       sessionStorage.setItem(`pcf-ev-${tipo}`, '1');

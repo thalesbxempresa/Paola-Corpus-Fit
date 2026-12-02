@@ -189,3 +189,7 @@ O total do pedido é sempre recalculado no banco com os preços de lá. Se o val
 
 - Qualquer pessoa consegue enviar um pedido falso, como em qualquer formulário público. Ele entra como *Aguardando* e não conta no faturamento até alguém marcar como pago. Se isso virar problema, a saída é um captcha.
 - Pedidos guardam nome e endereço (dados pessoais). A loja é a controladora pela LGPD; exclua os que não precisar mais guardar.
+
+## Funil por página e origem (pendente, não aplicado)
+
+`funil-origem.sql` cria o contador `eventos_funil` (dia, tipo, página, origem, cupom da parceira), a função `registrar_evento_origem` (chamada pelo `js/medir.js`) e `admin_funil` (lida pelo painel, só admin). Testado em transação desfeita em 02/12/2026. Enquanto não for aplicado, o site cai no contador antigo (`registrar_evento`) e o painel mostra "A medição por origem ainda não foi ligada". Aplicar só com o OK do Thales.
