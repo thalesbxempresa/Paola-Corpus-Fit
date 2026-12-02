@@ -2,6 +2,7 @@
 // =============================================================
 // Verificação depois de publicar (só leitura). Uso:
 //   node scripts/verificar-producao.mjs https://paolacorpusfit.com.br
+//   node scripts/verificar-producao.mjs https://paolacorpusfit.com.br --etapa=1   (só a etapa 1 no ar)
 // Prévia protegida da Vercel: passe a chave de automação numa variável de ambiente (nunca no comando):
 //   VERCEL_BYPASS=... node scripts/verificar-producao.mjs https://<prévia>.vercel.app
 //
@@ -19,7 +20,9 @@ import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const BASE = (process.argv[2] || '').replace(/\/+$/, '');
+const BASE = (process.argv.slice(2).find((a) => !a.startsWith('--')) || '').replace(/\/+$/, '');
+// --etapa=1: só a etapa 1 publicada (sem /produto/<id>, og do produto, JSON-LD e 301): pula essas checagens
+const ETAPA1 = process.argv.includes('--etapa=1');
 if (!/^https?:\/\//.test(BASE)) {
   console.error('Uso: node scripts/verificar-producao.mjs <URL base, ex.: https://paolacorpusfit.com.br>');
   process.exit(2);
@@ -192,9 +195,9 @@ async function checarNavegador() {
   }
 }
 
-await checarHtml();
+if (!ETAPA1) await checarHtml();
 await checarNavegador();
-console.log(`Verificação de ${BASE}`);
+console.log(`Verificação de ${BASE}${ETAPA1 ? ' (etapa 1)' : ''}`);
 for (const r of resultados) console.log(`${r.ok ? 'OK    ' : 'FALHOU'} ${r.nome}${r.detalhe ? ` — ${r.detalhe}` : ''}`);
 const falhas = resultados.filter((r) => !r.ok).length;
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo');
