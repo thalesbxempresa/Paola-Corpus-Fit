@@ -6,6 +6,11 @@ const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const pix = (v) => v * (1 - LOJA.pix);
+// Valor no Pix em centavos exatos, do mesmo jeito que o banco grava o pedido (meio centavo sobe)
+const valorPix = (v) => {
+  const desconto = Math.round(LOJA.pix * 10000);
+  return Math.floor((Math.round(v * 100) * (10000 - desconto) + 5000) / 10000) / 100;
+};
 const parcela = (v) => v / LOJA.parcelas;
 // LOJA.parcelas é o sem juros, que a loja assume; acima dele, até parcelasMax(), a cliente paga os juros
 const parcelasMax = () => Math.max(LOJA.parcelas, Number(LOJA.parcelasMax) || LOJA.parcelas);
@@ -89,9 +94,26 @@ const somaCentavos = (a, b) => Math.round((a + b) * 100) / 100;
 // Com o prazo de postagem da loja (painel > Loja > Frete), o prazo vira o total desde o pagamento
 const prazoPostagem = () => (Number.isInteger(LOJA.prazoPostagem) && LOJA.prazoPostagem >= 0 ? LOJA.prazoPostagem : null);
 const diasUteis = (n) => `${n} ${n === 1 ? 'dia útil' : 'dias úteis'}`;
+// Feriados nacionais fixos: não contam como dia útil para postar nem para entregar
+const FERIADOS = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'];
+const ehDiaUtil = (d) => d.getDay() !== 0 && d.getDay() !== 6
+  && !FERIADOS.includes(`${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+// Data de chegada para quem paga hoje: conta só dias úteis a partir de amanhã
+const dataChegada = (diasUteisTotal) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  let faltam = diasUteisTotal;
+  while (faltam > 0) {
+    d.setDate(d.getDate() + 1);
+    if (ehDiaUtil(d)) faltam -= 1;
+  }
+  return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+};
+// Sem o prazo de postagem não dá para saber o dia: aí o texto conta a partir da postagem.
+// Com ele, mostra também a data para quem paga hoje
 const textoPrazo = (dias) => (prazoPostagem() === null
   ? `chega em até ${diasUteis(dias)} depois da postagem`
-  : `chega em até ${diasUteis(dias + prazoPostagem())} depois do pagamento`);
+  : `chega em até ${diasUteis(dias + prazoPostagem())} depois do pagamento (pagando hoje, até ${dataChegada(dias + prazoPostagem())})`);
 const textoPostagem = () => (prazoPostagem() === null ? '' : prazoPostagem() === 0
   ? 'A Paola posta no mesmo dia útil do pagamento.'
   : `A Paola posta em até ${diasUteis(prazoPostagem())} depois do pagamento.`);
@@ -768,7 +790,8 @@ function finalizar() {
       </div>
       ${cupomAtual() && descontoCupom(subtotal(s)) > 0 ? `<div class="ck-frete ck-cupom"><span>Cupom ${esc(cupomAtual().cupom)}<small>${cupomAtual().desconto}% de desconto nos produtos</small></span><b>−${brl(descontoCupom(subtotal(s)))}</b></div>` : ''}
       <div class="ck-frete" data-ck-frete hidden></div>
-      <div class="ck-total"><span>Total do pedido</span><b data-ck-total>${brl(subtotal(s))}</b></div>
+      <div class="ck-total"><span data-ck-rotulo>Total do pedido</span><b data-ck-total>${brl(subtotal(s))}</b></div>
+      <p class="ck-total-nota" data-ck-nota></p>
       ${Catalogo.conta.atual() ? `<p class="dica-tam conta-nota">${I.pessoa}<span>Este pedido fica guardado na sua conta${Catalogo.conta.atual().email ? ` (${esc(Catalogo.conta.atual().email)})` : ''}.</span></p>` : ''}
       <p class="dica-tam erro" data-erro hidden></p>
       <button class="btn btn-preto btn-bloco btn-pedir" type="submit">${noSite ? 'Ir para o pagamento' : `${I.whats}Continuar no WhatsApp`}</button>
@@ -788,7 +811,16 @@ function finalizar() {
         ? '<span>Frete</span><small>Digite o CEP para calcular</small>'
         : `<span>Frete<small>${textoPrazo(fr.dias)}</small></span><b>${fr.gratis ? '<span class="fc-gratis">Grátis</span>' : brl(fr.valor)}</b>`;
     }
-    $('[data-ck-total]', m).textContent = brl(somaCentavos(produtos, fr && !fr.erro ? fr.valor : 0));
+    // Com Pix marcado, o total já aparece com o desconto (é o valor que o banco grava para o Pix)
+    const total = somaCentavos(produtos, fr && !fr.erro ? fr.valor : 0);
+    const noPix = pagamento === 'Pix' && LOJA.pix > 0;
+    $('[data-ck-rotulo]', m).textContent = noPix ? 'Total no Pix' : 'Total do pedido';
+    $('[data-ck-total]', m).textContent = brl(noPix ? valorPix(total) : total);
+    $('[data-ck-nota]', m).innerHTML = LOJA.pix > 0
+      ? (noPix
+        ? `Você economiza <b>${brl(somaCentavos(total, -valorPix(total)))}</b> no Pix. No cartão: ${brl(total)}`
+        : `No Pix sai por <b>${brl(valorPix(total))}</b> (${pctPix()} off)`)
+      : '';
   };
   form.cep.addEventListener('input', atualizarTotal);
   form.telefone.addEventListener('input', () => { form.telefone.value = mascaraTelefone(form.telefone.value); });
@@ -830,6 +862,7 @@ function finalizar() {
   $$('[data-pag]', m).forEach((b) => b.addEventListener('click', () => {
     pagamento = b.dataset.pag;
     $$('[data-pag]', m).forEach((c) => c.setAttribute('aria-checked', c === b));
+    atualizarTotal();
   }));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

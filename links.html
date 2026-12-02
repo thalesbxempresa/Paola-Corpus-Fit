@@ -90,7 +90,8 @@
     footer { margin-top: auto; padding-top: 38px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--tinta-3); font-size: 12px; }
     footer b { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 26px; line-height: 1; color: var(--vinho); opacity: .85; }
 
-    @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    /* Só posição: se a animação não rodar (aba em segundo plano, navegador de app), os botões continuam visíveis */
+    @keyframes subir { from { transform: translateY(14px); } to { transform: none; } }
     @keyframes brilho { 0%, 70% { left: -60%; } 100% { left: 130%; } }
 
     /* Computador: a página vira um cartão no meio da tela */

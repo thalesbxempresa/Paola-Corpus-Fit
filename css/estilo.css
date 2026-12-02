@@ -915,6 +915,9 @@ section[id] { scroll-margin-top: 84px; }
 .checkout { display: grid; gap: 14px; }
 .ck-total { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-radius: 14px; background: var(--branco); }
 .ck-total b { font-size: 20px; font-weight: 900; }
+.ck-total-nota { margin: -4px 4px 0; font-size: 13px; color: var(--tinta-2); text-align: right; }
+.ck-total-nota:empty { display: none; }
+.ck-total-nota b { color: var(--ok); font-weight: 800; }
 .checkout .btn-pedir svg { width: 22px; height: 22px; }
 .pedido-num { margin: -4px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--rosa-2); font-size: 14px; }
 .ultimo-pedido { display: grid; gap: 2px; justify-items: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--areia-3); }
