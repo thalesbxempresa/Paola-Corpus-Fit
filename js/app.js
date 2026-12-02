@@ -26,7 +26,8 @@ const nomeCurto = (it) => it.curto || it.nome;
 const temPreco = (it) => it.preco != null;
 const visivel = (it) => it.ativo !== false;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const linkAcompanhar = (id) => new URL(`acompanhar.html?p=${encodeURIComponent(id)}`, location.href).href;
+// A partir da raiz do site (document.baseURI): na página /produto/<id> o endereço não está na raiz
+const linkAcompanhar = (id) => new URL(`acompanhar.html?p=${encodeURIComponent(id)}`, document.baseURI).href;
 // No rodapé, CNPJ e CPF saem formatados mesmo que a loja tenha digitado só os números
 const documentoBonito = (v) => {
   const d = String(v ?? '').replace(/\D/g, '');
@@ -1237,7 +1238,7 @@ function enviarWhatsApp(texto, depois, numero, idPedido) {
 function avisoEsgotado(it, n) {
   const { t } = tamanhoPorCalca(n);
   const outra = cintasAVenda().find((x) => !pecasComTamanho(it).includes(x) && !tamanhoEsgotado(x, t));
-  return `<b>O tamanho ${t} acabou nesta opção.</b> ${outra ? `Ainda tem na <a href="produto.html?id=${outra.id}&calca=${n}">cinta de ${outra.barbatanas} barbatanas</a>. ` : ''}<a href="${LOJA.whatsapp}" target="_blank" rel="noopener">Falar com a Paola</a>`;
+  return `<b>O tamanho ${t} acabou nesta opção.</b> ${outra ? `Ainda tem na <a href="/produto/${outra.id}?calca=${n}">cinta de ${outra.barbatanas} barbatanas</a>. ` : ''}<a href="${LOJA.whatsapp}" target="_blank" rel="noopener">Falar com a Paola</a>`;
 }
 // Dúvida no tamanho: abre o WhatsApp da Paola com a mensagem pronta (produto e, se já escolheu, o número)
 const zapTamanho = (it, n) => {
@@ -1503,11 +1504,11 @@ function card(it, pos = 99) {
     : '<span class="so-combo">Vem nos combos</span>';
   return `<div class="card">
     <div class="moldura">
-      <a class="img" href="produto.html?id=${it.id}" aria-label="${it.nome}">
+      <a class="img" href="/produto/${it.id}" aria-label="${it.nome}">
         ${it.selo ? `<span class="selo ${it.itens ? 'rosa' : ''}">${it.selo}</span>` : ''}${midia(it, pos > 1, pos === 0)}
       </a>
     </div>
-    <a href="produto.html?id=${it.id}"><h3>${it.nome}</h3></a>
+    <a href="/produto/${it.id}"><h3>${it.nome}</h3></a>
     ${preco}
     ${temPreco(it) && !acabou ? `<button class="btn-card" type="button" data-add="${it.id}">Adicionar ao carrinho</button>` : ''}
   </div>`;
@@ -1515,9 +1516,9 @@ function card(it, pos = 99) {
 
 function cardKit(k) {
   return `<div class="kit">
-    <a class="img" href="produto.html?id=${k.id}">${k.selo ? `<span class="selo rosa">${k.selo}</span>` : ''}${midia(k)}</a>
+    <a class="img" href="/produto/${k.id}">${k.selo ? `<span class="selo rosa">${k.selo}</span>` : ''}${midia(k)}</a>
     <div>
-      <a href="produto.html?id=${k.id}"><h3>${k.nome}</h3></a>
+      <a href="/produto/${k.id}"><h3>${k.nome}</h3></a>
       <p class="itens">${listaItens(k).join(' + ')}</p>
       <div class="precos">${k.de ? `<span class="de">${brl(k.de)}</span>` : ''}<span class="por">${brl(k.preco)}</span></div>
       ${k.gancho || k.de ? `<span class="economia">${k.gancho || `Economize ${brl(k.de - k.preco)}`}</span><br>` : ''}
@@ -1557,7 +1558,9 @@ function telaLoja() {
 
 function telaProduto() {
   const busca = new URLSearchParams(location.search);
-  const pedido = item(busca.get('id'));
+  // Endereço novo /produto/<id>; o antigo produto.html?id= continua valendo
+  const idDoCaminho = (location.pathname.match(/^\/produto\/([a-z0-9-]+)\/?$/) || [])[1];
+  const pedido = item(idDoCaminho || busca.get('id'));
   const it = pedido && visivel(pedido) ? pedido : item('combo-5');
   const ehKit = !!it.itens;
   const vende = temPreco(it);
@@ -1576,12 +1579,12 @@ function telaProduto() {
   const cat = ({ cintas: 'Cintas', sutias: 'Sutiã', tratamento: 'Gel e creme', kits: 'Combos' })[it.cat];
 
   const versoes = it.cat === 'cintas' ? `<div class="grupo"><div class="grupo-titulo">Versão</div>
-    <div class="versoes">${cintasAVenda().map((p) => `<a href="produto.html?id=${p.id}" aria-current="${p.id === it.id}"><b>${p.barbatanas} barbatanas</b><small>${tudoEsgotado(p) ? 'Esgotada' : `${p.selo ? `${p.selo} · ` : ''}${brl(p.preco)}`}</small></a>`).join('')}</div></div>` : '';
+    <div class="versoes">${cintasAVenda().map((p) => `<a href="/produto/${p.id}" aria-current="${p.id === it.id}"><b>${p.barbatanas} barbatanas</b><small>${tudoEsgotado(p) ? 'Esgotada' : `${p.selo ? `${p.selo} · ` : ''}${brl(p.preco)}`}</small></a>`).join('')}</div></div>` : '';
 
   // Tudo acabou: em vez de um botão que não leva a nada, oferece o que ainda tem e a conversa com a Paola
   const outraCinta = acabou ? cintasAVenda().find((x) => !pecasComTamanho(it).includes(x) && !tudoEsgotado(x)) : null;
   const esgotadoHTML = `<div class="esgotado-bloco"><b>Esgotado no momento</b>
-      <p>${outraCinta ? `Ainda tem a <a href="produto.html?id=${outraCinta.id}">cinta de ${outraCinta.barbatanas} barbatanas</a>. ` : ''}Fale com a Paola para saber quando chega.</p>
+      <p>${outraCinta ? `Ainda tem a <a href="/produto/${outraCinta.id}">cinta de ${outraCinta.barbatanas} barbatanas</a>. ` : ''}Fale com a Paola para saber quando chega.</p>
       <a class="btn btn-preto btn-bloco" href="${LOJA.whatsapp}" target="_blank" rel="noopener">${I.whats}Falar com a Paola</a></div>`;
 
   const precoHTML = vende ? `<div class="preco-bloco">
@@ -1601,7 +1604,7 @@ function telaProduto() {
       <div class="junto-pecas"><span class="mini">${midia(sobe)}</span></div>
       <b>${sobeTxt}</b>
       <div class="precos">${sobe.de ? `<s>${brl(sobe.de)}</s> por ` : ''}<strong>${brl(sobe.preco)}</strong></div>
-      <a class="btn btn-preto btn-bloco" href="produto.html?id=${sobe.id}">Ver ${sobe.nome}</a>
+      <a class="btn btn-preto btn-bloco" href="/produto/${sobe.id}">Ver ${sobe.nome}</a>
     </div>` : '';
 
   $('#produto').innerHTML = `

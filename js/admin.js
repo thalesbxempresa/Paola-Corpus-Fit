@@ -2557,7 +2557,7 @@ function desenharEditor() {
       <div class="pn-ed-topo">
         <button class="pn-voltar" type="button" data-voltar>${I.voltar}Voltar</button>
         <h1 class="pn-h1 pn-ed-nome">${id ? esc(r.nome) : SEGMENTOS[seg][1]}</h1>
-        ${id && seg !== 'praia' ? `<a class="pn-link" href="produto.html?id=${esc(id)}" target="_blank" rel="noopener">Ver na loja</a>` : ''}
+        ${id && seg !== 'praia' ? `<a class="pn-link" href="/produto/${esc(id)}" target="_blank" rel="noopener">Ver na loja</a>` : ''}
         <div class="pn-ed-salvar"><button class="btn btn-preto" type="submit">Salvar alterações</button></div>
         <p class="dica-tam erro pn-ed-erro" data-erro hidden></p>
       </div>

@@ -10,6 +10,18 @@
       ],
       "destination": "https://paolacorpusfit.com.br/:path*",
       "permanent": true
+    },
+    {
+      "source": "/produto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?<id>[a-z0-9-]{2,40})"
+        }
+      ],
+      "destination": "/produto/:id",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -36,6 +48,10 @@
     {
       "source": "/bio",
       "destination": "/links.html"
+    },
+    {
+      "source": "/produto/:id",
+      "destination": "/api/produto?id=:id"
     }
   ],
   "headers": [
@@ -91,5 +107,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/produto.js": {
+      "includeFiles": "{produto.html,js/config.js,js/dados.js,img/og/*.jpg}",
+      "maxDuration": 10
+    }
+  }
 }
