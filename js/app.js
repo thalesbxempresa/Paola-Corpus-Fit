@@ -20,6 +20,9 @@ const textoCartao = () => {
   if (max > sj) return sj > 1 ? `cartão em até ${sj}x sem juros ou em até ${max}x com juros` : `cartão em até ${max}x com juros`;
   return sj > 1 ? `cartão em até ${sj}x sem juros` : 'cartão à vista';
 };
+// Preço "de" riscado: desligado. Só deve voltar com prova de que a loja vendeu por esse valor por um tempo
+// razoável (Código de Defesa do Consumidor; regras do Meta e do TikTok). O valor continua guardado no painel
+const MOSTRAR_PRECO_DE = false;
 const pctPix = () => `${(LOJA.pix * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 const item = (id) => PRODUTOS.find((p) => p.id === id) || KITS.find((k) => k.id === id);
 const nomeCurto = (it) => it.curto || it.nome;
@@ -2143,6 +2146,8 @@ try {
 
 // ---------------- Início ----------------
 Catalogo.pronto.then(() => {
+  // Sem preço de referência comprovado, nenhum produto mostra "de R$ …", "-%" ou "Economize"
+  if (!MOSTRAR_PRECO_DE) [...PRODUTOS, ...KITS].forEach((x) => { x.de = null; });
   montarTopo();
   montarRodape();
   preencherValores();
