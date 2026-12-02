@@ -1315,8 +1315,11 @@ function avisoCliente(p) {
   const modo = modoPagamento();
   const linkPagar = linkDePagamento(p);
   const textos = {
+    // Parado há mais de 1 hora sem pagar: mensagem para retomar a compra, oferecendo ajuda e o mesmo link
     novo: linkPagar
-      ? `Seu pedido ${n} está esperando o pagamento. Para pagar no Pix ou no cartão, é só usar este link:\n${linkPagar}`
+      ? (Date.now() - new Date(p.data).getTime() > 36e5
+        ? `Vi que seu pedido ${n} ficou esperando o pagamento. Se ficou alguma dúvida sobre o tamanho, o frete ou o Pix, é só me responder aqui que eu te ajudo. Quando quiser, é só pagar pelo mesmo link, no Pix ou no cartão:\n${linkPagar}`
+        : `Seu pedido ${n} está esperando o pagamento. Para pagar no Pix ou no cartão, é só usar este link:\n${linkPagar}`)
       : modo === 'link' ? `Recebi seu pedido ${n}. Vou conferir seu tamanho e te mandar o link de pagamento.` : `Recebi seu pedido ${n}. Vou conferir seu tamanho e combinar o pagamento com você.`,
     pago: `Pagamento confirmado! Seu pedido ${n} já está garantido.`,
     preparando: `Estou preparando seu pedido ${n}.`,

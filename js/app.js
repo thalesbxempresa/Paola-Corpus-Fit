@@ -300,8 +300,8 @@ const I = {
 };
 
 // Foto do item (peças com 2ª foto trocam no hover)
-function midia(it, lazy = true) {
-  const carregar = lazy ? ' loading="lazy"' : '';
+function midia(it, lazy = true, prioridade = false) {
+  const carregar = lazy ? ' loading="lazy"' : prioridade ? ' fetchpriority="high"' : '';
   return `<img src="${it.img}" alt=""${carregar}>${it.img2 ? `<img class="img2" src="${it.img2}" alt=""${carregar}>` : ''}`;
 }
 
@@ -1450,7 +1450,8 @@ function avaliacoesHTML() {
 }
 
 // ---------------- Cards ----------------
-function card(it) {
+// pos: posição na vitrine. As 2 primeiras (a primeira linha no celular) carregam sem esperar a rolagem
+function card(it, pos = 99) {
   const acabou = tudoEsgotado(it);
   const preco = temPreco(it)
     ? `<div class="precos">${it.de ? `<span class="de">${brl(it.de)}</span>` : ''}<span class="por">${brl(it.preco)}</span></div>
@@ -1459,7 +1460,7 @@ function card(it) {
   return `<div class="card">
     <div class="moldura">
       <a class="img" href="produto.html?id=${it.id}" aria-label="${it.nome}">
-        ${it.selo ? `<span class="selo ${it.itens ? 'rosa' : ''}">${it.selo}</span>` : ''}${midia(it)}
+        ${it.selo ? `<span class="selo ${it.itens ? 'rosa' : ''}">${it.selo}</span>` : ''}${midia(it, pos > 1, pos === 0)}
       </a>
     </div>
     <a href="produto.html?id=${it.id}"><h3>${it.nome}</h3></a>
@@ -1503,7 +1504,7 @@ function telaLoja() {
     if (ordem === 'maior') lista = [...lista].sort((a, b) => (temPreco(b) ? b.preco : -1) - (temPreco(a) ? a.preco : -1));
     $('#filtros').innerHTML = filtros.map(([id, nome]) => `<a class="filtro" href="#${id}" aria-pressed="${id === cat}">${nome}</a>`).join('') + '<a class="filtro filtro-praia" href="moda-praia.html">☀ Moda Praia · em breve</a>';
     $('#total-itens').textContent = `${lista.length} ${lista.length === 1 ? 'produto' : 'produtos'}`;
-    $('#grade-loja').innerHTML = lista.map(card).join('');
+    $('#grade-loja').innerHTML = lista.map((x, i) => card(x, i)).join('');
   };
   $('#ordem').addEventListener('change', (e) => { ordem = e.target.value; desenhar(); });
   window.addEventListener('hashchange', desenhar);
@@ -1527,7 +1528,7 @@ function telaProduto() {
   const fotos = ehKit
     ? [{ src: it.img }, ...pecas.map((i) => ({ src: item(i).img, txt: nomeCurto(item(i)) }))]
     : (it.galeria || [{ src: it.img }]);
-  const galeria = fotos.map((f, i) => `<figure><img src="${f.src}" alt="${it.nome}"${i ? ' loading="lazy"' : ''}>${f.txt ? `<figcaption>${f.txt}</figcaption>` : ''}</figure>`).join('');
+  const galeria = fotos.map((f, i) => `<figure><img src="${f.src}" alt="${it.nome}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${f.txt ? `<figcaption>${f.txt}</figcaption>` : ''}</figure>`).join('');
   const cat = ({ cintas: 'Cintas', sutias: 'Sutiã', tratamento: 'Gel e creme', kits: 'Combos' })[it.cat];
 
   const versoes = it.cat === 'cintas' ? `<div class="grupo"><div class="grupo-titulo">Versão</div>
@@ -1596,7 +1597,7 @@ function telaProduto() {
   // Bloco "no dia a dia" só onde tem cinta
   $('#dia-a-dia').hidden = !usaTam;
   mostrarAvaliacoes();
-  $('#relacionados').innerHTML = [...KITS, ...PRODUTOS].filter((x) => visivel(x) && x.id !== it.id).slice(0, 4).map(card).join('');
+  $('#relacionados').innerHTML = [...KITS, ...PRODUTOS].filter((x) => visivel(x) && x.id !== it.id).slice(0, 4).map((x) => card(x)).join('');
   if (!vende || acabou) return;
 
   // Frete deste produto (uma unidade) pelo CEP guardado ou digitado aqui
