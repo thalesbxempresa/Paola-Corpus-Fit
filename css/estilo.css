@@ -187,6 +187,8 @@ h1, h2, h3, p { margin: 0; }
 .etiqueta-preco [hidden] { display: none; }
 #topo:empty { height: 99px; } /* Reserva o lugar do topo enquanto o catálogo chega, para a página não pular */
 #topo:not(:empty) { display: contents; } /* Sem isso a caixa do topo prende o cabeçalho e ele não fica fixo ao rolar */
+/* Produto e vitrine da loja chegam pelo script: até lá, guardam o lugar para o resto da página não pular (CLS) */
+#produto:empty, #grade-loja:empty { min-height: 100vh; }
 .hero-painel .frase { font-size: 19px; font-weight: 700; line-height: 1.35; }
 .hero-painel .frase em { font-style: normal; color: var(--vinho); }
 .hero-acoes { display: grid; gap: 10px; margin-top: 18px; }
