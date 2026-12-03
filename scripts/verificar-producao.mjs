@@ -30,6 +30,8 @@ if (!/^https?:\/\//.test(BASE)) {
 const HOST = new URL(BASE).host;
 const BYPASS = process.env.VERCEL_BYPASS || '';
 const PRODUTO = 'cinta-ziper-30';
+// Páginas de produto onde se confere que não há preço riscado (produto escondido não abre e é pulado)
+const PRODUTOS_RISCO = ['combo-5', 'combo-4', 'combo-duplo', 'cinta-ziper-30', 'cinta-ziper-20', 'sutia-reforcado', 'gel-pimenta', 'creme-pimenta'];
 const BLOQUEAR = /\/rest\/v1\/rpc\/(registrar_evento|registrar_evento_origem|registrar_pedido)\b|\/functions\/v1\/(pagamento-mercadopago|avisar-pedido)\b/;
 // Ruído que não é erro do site: a barra de comentários da Vercel existe só nas prévias e é barrada pela CSP
 const RUIDO = /vercel\.live\/_next-live\/feedback|ERR_BLOCKED_BY_CLIENT/;
@@ -159,9 +161,32 @@ async function checarNavegador() {
       return false;
     };
     const ir = async (caminho) => { await s('Page.navigate', { url: `${BASE}${caminho}` }); await esperar(400); };
+    // Preço riscado desligado (MOSTRAR_PRECO_DE = false): nada de "de R$ … por", "-NN%", "Economize" nem <s>/<del>
+    // visível, no texto da tela e no texto alternativo das imagens. "2x de R$ 240,00" (parcela) não conta
+    const riscados = [];
+    const semRiscado = async (onde) => {
+      const achados = await avaliar(`(() => {
+        const alts = [...document.querySelectorAll('img[alt]')].map((i) => i.alt).join(' | ');
+        const texto = document.body.innerText + ' | ' + alts;
+        const achou = texto.match(/\\bde\\s+R\\$\\s?[\\d.]+(,\\d{2})?\\s+por\\b|-\\s?\\d+\\s?%|Economize|1\\.089/gi) || [];
+        const riscos = [...document.querySelectorAll('s, del, .de')]
+          .filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => 'riscado: ' + e.textContent.trim());
+        return [...achou, ...riscos];
+      })()`);
+      if (achados.length) riscados.push(`${onde}: ${achados.slice(0, 3).join(', ')}`);
+    };
 
     await ir('/');
     anotar(await aguardar("document.querySelector('.hero-foto') && document.querySelector('[data-v=\"kit-preco\"]')?.textContent.includes('R$')"), 'início carrega com o preço do kit');
+    await esperar(800);
+    await semRiscado('início');
+    await ir('/loja.html');
+    await aguardar("document.querySelectorAll('.por').length", 10000);
+    await semRiscado('loja');
+    for (const id of PRODUTOS_RISCO) {
+      await ir(`/produto/${id}`);
+      if (await aguardar("document.querySelector('.prod-info h1')", 8000)) { await esperar(500); await semRiscado(id); }
+    }
 
     // Endereço novo do produto; se não existir (versão antiga do site), usa o antigo para seguir até a finalização
     await ir(`/produto/${PRODUTO}`);
@@ -176,12 +201,16 @@ async function checarNavegador() {
     anotar(temCarrinho, 'carrinho abre com "Finalizar compra"');
     if (temCarrinho) {
       await esperar(600);
+      await semRiscado('carrinho');
       await avaliar("[...document.querySelectorAll('button')].find((b) => /Finalizar compra/i.test(b.textContent) && b.getBoundingClientRect().width > 0).click()");
       anotar(await aguardar("document.querySelector('#form-checkout')"), 'finalização abre');
       const rotulo = await avaliar("document.querySelector('[data-ck-rotulo]')?.textContent || ''");
       const total = await avaliar("document.querySelector('[data-ck-total]')?.textContent || ''");
       anotar(/Total no Pix/.test(rotulo) && /R\$/.test(total), 'finalização mostra "Total no Pix"', `${rotulo || 'sem rótulo'} ${total}`);
+      await semRiscado('finalização');
     }
+    anotar(riscados.length === 0, 'nenhum preço riscado ("de R$ … por", "-%", "Economize")',
+      riscados.length ? riscados.join(' | ') : `início, loja, ${PRODUTOS_RISCO.length} produtos e finalização`);
     await esperar(800);
     const reais = erros.filter((e) => e && !RUIDO.test(e));
     anotar(reais.length === 0, '0 erros de console', reais.slice(0, 3).join(' | '));
