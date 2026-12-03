@@ -64,7 +64,7 @@ O script precisa terminar com "Tudo certo". Sem a etapa 2 no ar, ele acusa o end
 
 ## Branches opcionais
 
-- `sem-preco-riscado`: **publicada em 03/12/2026** (commit `ccc2079` na `main`). Para mostrar o preço riscado de novo, só com prova de venda pelo preço cheio: `MOSTRAR_PRECO_DE = true` em `js/app.js` (ou `git revert ccc2079`). A arte de Natal do topo volta junto.
+- `sem-preco-riscado`: **publicada em 03/12/2026** (commit `ccc2079` na `main`). Para mostrar o preço riscado de novo, só com prova de venda pelo preço cheio: `MOSTRAR_PRECO_DE = true` em `js/app.js` (ou `git revert ccc2079`). A arte de Natal do topo (com "de R$ 1.089" escrito) também saiu do `index.html`; para voltar, recoloque o bloco `<picture class="hero-campanha">` que está no `index.html` do commit `ccc2079`.
 - `frete-gratis-279`: **não publicada.** Decisão do Thales em 03/12/2026: manter o frete grátis acima de R$ 299. Se mudar de ideia, `git cherry-pick a4fbcfd` entra sem conflito, mas o que liga de verdade é o valor no painel (veja a opção A).
 
 ## Opções para o Thales (decisões de negócio, nenhuma é obrigatória)
