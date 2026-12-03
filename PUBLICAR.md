@@ -64,14 +64,14 @@ O script precisa terminar com "Tudo certo". Sem a etapa 2 no ar, ele acusa o end
 
 ## Branches opcionais
 
-`sem-preco-riscado` (tira o preço riscado) e `frete-gratis-279` foram feitas sobre a `melhorias-0212`. Depois de publicar as etapas:
-
-- `git cherry-pick <commit>` do `frete-gratis-279` entra sem conflito;
-- o do `sem-preco-riscado` pede só ajustar a linha `app.js?v=` nas páginas.
+- `sem-preco-riscado`: **publicada em 03/12/2026** (commit `ccc2079` na `main`). Para mostrar o preço riscado de novo, só com prova de venda pelo preço cheio: `MOSTRAR_PRECO_DE = true` em `js/app.js` (ou `git revert ccc2079`). A arte de Natal do topo volta junto.
+- `frete-gratis-279`: **não publicada.** Decisão do Thales em 03/12/2026: manter o frete grátis acima de R$ 299. Se mudar de ideia, `git cherry-pick a4fbcfd` entra sem conflito, mas o que liga de verdade é o valor no painel (veja a opção A).
 
 ## Opções para o Thales (decisões de negócio, nenhuma é obrigatória)
 
 ### A. Frete grátis a partir de R$ 279,99 (branch `frete-gratis-279`)
+*Decidido em 03/12/2026: fica acima de R$ 299. A análise abaixo fica para consulta.*
+
 Hoje o frete é grátis acima de R$ 299. Só a **Cinta 20 (R$ 279,99)** fica abaixo disso; todos os outros produtos à venda já têm frete grátis.
 
 - **O que realmente liga:** o valor fica no banco (o painel e a conta do pedido leem de lá). O jeito mais simples é o painel: **Loja > "Frete grátis acima de" = 279,99 > Salvar**. Vale na hora, sem publicar o site; para desfazer, volte a 299.
@@ -113,7 +113,7 @@ Hoje o site não teve nenhuma venda paga em 30 dias, então o custo começa em R
 2. **Aparelhos dela fora da conta:** abrir uma vez `paolacorpusfit.com.br/?equipe=1` em cada celular e navegador dela e de quem mexe no site. O painel logado no aparelho já faz isso.
 3. **TikTok:** pôr na bio o link `https://paolacorpusfit.com.br/links?utm_source=tiktok`.
 4. **Endereço certo:** o site mostra "Rua Milne Ribeiro, 100 - Loja 8 - Centro, Conceição de Macabu", e o TikTok também mostra "Rua 15 de Março, 10". Confirmar qual é o certo e, se for preciso, corrigir em Painel > Loja > "Endereço que aparece no site".
-5. **Preço riscado:** para manter, guardar prova de venda pelo preço cheio (notas, prints de anúncio com data). Sem prova, publicar o `sem-preco-riscado`.
+5. **Preço riscado:** saiu do site em 03/12/2026. Para voltar, guardar prova de venda pelo preço cheio (notas, prints de anúncio com data).
 6. **Marca:** o JSON-LD dos produtos saiu sem "marca", porque o projeto não diz se a cinta e o sutiã são marca própria da Paola (o gel é Néctar e o creme é Rhenuks). Se forem marca própria, dá para incluir.
 7. **Tabela de tamanhos:** o comentário em `js/dados.js` diz "P veste 38/40", mas a tabela do site põe P = 36 e 38, M = 40. A Paola precisa confirmar qual está certa (pergunta nº 13 na mensagem para ela).
 8. **Pendentes:** link do convite do grupo do WhatsApp (para a página de links) e, depois do prazo para postar, a frase de Natal.
