@@ -1,7 +1,8 @@
 // =============================================================
 // Paola Corpus Fit — dados de reserva da loja (o catálogo que vale vem do banco)
 // Produtos, preços e combos passados pela Paola (áudios de 29/10/2026).
-// Sutiã, gel e creme ainda não têm preço avulso: aparecem só nos combos.
+// Em 04/12/2026 (WhatsApp): a cinta de 20 passou a ter 24 barbatanas (R$ 289,99) e sutiã, gel e creme
+// passaram a ser vendidos avulsos, com preço para 2 unidades (os "pacotes" no fim de KITS).
 // A moda praia é uma prévia de lançamento.
 // =============================================================
 
@@ -73,12 +74,12 @@ const PRODUTOS = [
   },
   {
     id: 'cinta-ziper-20',
-    nome: 'Cinta Faixa de Zíper 20 Barbatanas',
-    curto: 'Cinta 20 Barbatanas',
+    nome: 'Cinta Faixa de Zíper 24 Barbatanas',
+    curto: 'Cinta 24 Barbatanas',
     cat: 'cintas',
-    barbatanas: 20,
+    barbatanas: 24,
     de: 500,
-    preco: 279.99,
+    preco: 289.99,
     img: 'img/real-cinta-20.webp',
     img2: 'img/real-cinta-detalhe.webp',
     galeria: [
@@ -87,9 +88,9 @@ const PRODUTOS = [
       { src: 'img/real-cinta-costas.webp', txt: 'Não dobra e não enrola' },
     ],
     tamanhos: true,
-    frase: 'A mesma cinta, com 20 barbatanas: não dobra, não enrola.',
-    desc: 'Fechou o zíper, a cintura aparece na hora. É a mesma cinta da Paola, com 20 barbatanas segurando no lugar e um preço menor. Mesma modelagem, alta nas costas, tecido cetinete de 4 camadas, zíper na frente e 2 regulagens de colchete por dentro. Se quiser ainda mais firmeza na frente e nas laterais, tem a de 30.',
-    pontos: ['20 barbatanas: não dobra, não enrola', 'Afina a cintura na hora', 'Alta nas costas, com sensação de apoio', 'Tecido cetinete de 4 camadas', 'Zíper na frente e 2 regulagens por dentro'],
+    frase: 'A mesma cinta, com 24 barbatanas: não dobra, não enrola.',
+    desc: 'Fechou o zíper, a cintura aparece na hora. É a mesma cinta da Paola, com 24 barbatanas segurando no lugar e um preço menor. Mesma modelagem, alta nas costas, tecido cetinete de 4 camadas, zíper na frente e 2 regulagens de colchete por dentro. Se quiser ainda mais firmeza na frente e nas laterais, tem a de 30.',
+    pontos: ['24 barbatanas: não dobra, não enrola', 'Afina a cintura na hora', 'Alta nas costas, com sensação de apoio', 'Tecido cetinete de 4 camadas', 'Zíper na frente e 2 regulagens por dentro'],
     uso: 'Use no dia a dia e na atividade física. Comece pela regulagem mais folgada e passe para a mais justa quando o corpo acostumar. No pós-parto, use com a liberação do seu médico.',
   },
   {
@@ -98,22 +99,22 @@ const PRODUTOS = [
     curto: 'Sutiã reforçado',
     plural: 'Sutiãs reforçados',
     cat: 'sutias',
-    preco: null,
+    preco: 150,
     img: 'img/real-sutia.webp',
     galeria: [
       { src: 'img/real-sutia.webp' },
       { src: 'img/real-sutia-detalhe.webp', txt: 'Fechamento na frente' },
     ],
     frase: 'Sustenta o busto e completa o contorno.',
-    desc: 'Sutiã reforçado com fechamento na frente. Completa o contorno junto com a cinta e vem nos combos.',
-    pontos: ['Fechamento na frente', '2 unidades no Kit Completo', 'Opção no Combo Duplo'],
+    desc: 'Sutiã reforçado com fechamento na frente. Completa o contorno junto com a cinta. Vende avulso e também vem nos combos.',
+    pontos: ['Fechamento na frente', 'Sustenta o busto', 'Também vem nos combos'],
   },
   {
     id: 'gel-pimenta',
     nome: 'Gel Termoativo Pimenta Negra 200 g',
     curto: 'Gel termoativo',
     cat: 'tratamento',
-    preco: null,
+    preco: 100,
     img: 'img/produto-gel.webp',
     frase: 'Esquenta na pele, absorve rápido e já pode vestir a cinta.',
     desc: 'Gel termoativo de pimenta negra da Néctar: você sente esquentar na pele, ele absorve rápido e você já veste a cinta.',
@@ -125,11 +126,11 @@ const PRODUTOS = [
     nome: 'Creme para Massagem Pimenta Negra',
     curto: 'Creme de massagem',
     cat: 'tratamento',
-    preco: null,
+    preco: 80,
     img: 'img/produto-creme.webp',
     frase: 'A massagem de uso profissional, agora em casa.',
-    desc: 'Creme para massagem de pimenta negra da Rhenuks, de uso profissional. Vem no Kit Completo.',
-    pontos: ['Rhenuks, uso profissional', 'Pimenta negra', 'Vem no Kit Completo'],
+    desc: 'Creme para massagem de pimenta negra da Rhenuks, de uso profissional. Vende avulso e também vem no Kit Completo.',
+    pontos: ['Rhenuks, uso profissional', 'Pimenta negra', 'Também vem no Kit Completo'],
   },
 ];
 
@@ -177,6 +178,45 @@ const KITS = [
     frase: 'Só R$ 30 a mais que a cinta sozinha.',
     gancho: 'Só R$ 30 a mais que a cinta sozinha',
     desc: 'A cinta de 30 barbatanas + o gel termoativo ou o sutiã reforçado, você escolhe. Sai só R$ 30 a mais que a cinta sozinha.',
+  },
+  // Pacotes "Leve 2" (preços da Paola, 04/12/2026). pacote = o produto avulso que ele dobra.
+  // Não aparecem soltos na vitrine: a cliente escolhe "2 unidades" na página do produto,
+  // e 2 unidades do avulso no carrinho viram o pacote sozinhas
+  {
+    id: 'sutia-reforcado-2',
+    nome: '2 Sutiãs Reforçados',
+    curto: '2 sutiãs reforçados',
+    pacote: 'sutia-reforcado',
+    cat: 'sutias',
+    img: 'img/real-sutia.webp',
+    itens: ['sutia-reforcado', 'sutia-reforcado'],
+    preco: 220,
+    frase: 'Leve 2 sutiãs reforçados por um preço menor.',
+    desc: 'Dois sutiãs reforçados com fechamento na frente, para revezar no dia a dia.',
+  },
+  {
+    id: 'gel-pimenta-2',
+    nome: '2 Géis Termoativos Pimenta Negra 200 g',
+    curto: '2 géis termoativos',
+    pacote: 'gel-pimenta',
+    cat: 'tratamento',
+    img: 'img/produto-gel.webp',
+    itens: ['gel-pimenta', 'gel-pimenta'],
+    preco: 149.99,
+    frase: 'Leve 2 géis termoativos por um preço menor.',
+    desc: 'Dois tubos de 200 g do gel termoativo de pimenta negra da Néctar: esquenta na pele, absorve rápido e você já veste a cinta.',
+  },
+  {
+    id: 'creme-pimenta-2',
+    nome: '2 Cremes para Massagem Pimenta Negra',
+    curto: '2 cremes de massagem',
+    pacote: 'creme-pimenta',
+    cat: 'tratamento',
+    img: 'img/produto-creme.webp',
+    itens: ['creme-pimenta', 'creme-pimenta'],
+    preco: 120,
+    frase: 'Leve 2 cremes de massagem por um preço menor.',
+    desc: 'Dois potes do creme para massagem de pimenta negra da Rhenuks, de uso profissional.',
   },
 ];
 

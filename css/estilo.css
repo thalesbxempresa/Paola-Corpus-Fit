@@ -1159,3 +1159,7 @@ body.travado .barra-carrinho, body.com-barra .barra-carrinho { display: none; }
 .tam-zap b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.25; }
 .tam-zap small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
 .tam-zap:focus-visible { outline: 2.5px solid var(--vinho); outline-offset: 3px; }
+
+/* ---------- "Leve 2" (sutiã, gel e creme avulsos, 04/12/2026) ---------- */
+.card .leve2 { align-self: flex-start; display: inline-block; margin: -6px 0 12px; padding: 3px 10px; border-radius: 999px; background: var(--rosa-2); color: var(--vinho); font-size: 12px; font-weight: 700; }
+.card .leve2 b { font-weight: 900; }

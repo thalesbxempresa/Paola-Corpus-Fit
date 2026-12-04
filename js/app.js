@@ -45,6 +45,10 @@ const tamanhoPorCalca = (n) => TABELA.find((x) => x.calca.includes(Number(n)));
 const faixaCalca = (x) => x.calca.join(' e ');
 const kitsCom = (id) => KITS.filter((k) => visivel(k) && (k.itens.includes(id) || k.escolha?.includes(id)));
 const cintasAVenda = () => PRODUTOS.filter((x) => x.cat === 'cintas' && x.barbatanas && temPreco(x) && visivel(x));
+// Pacote "Leve 2" de um produto avulso (sutiã, gel, creme). Não aparece solto na vitrine
+const ehPacote = (x) => !!x.pacote;
+const pacoteDe = (id) => KITS.find((k) => k.pacote === id && visivel(k) && temPreco(k));
+const naVitrine = (x) => visivel(x) && !ehPacote(x);
 // Estoque: a Paola conta as peças de cada tamanho no painel (sem contagem = sempre à venda).
 // O combo depende de todas as peças que vão nele: se o gel acabou, o kit que leva gel também acabou
 const qtdEstoque = (id, t) => {
@@ -284,12 +288,13 @@ function listaItens(k) {
 const OPCOES = [
   { id: 'combo-5', titulo: 'Kit Completo', selo: 'Mais completo', sub: 'Cinta de 30 barbatanas + 2 sutiãs + gel + creme', nota: () => { const k = item('combo-5'); return `${k.itens.length} produtos: sai ${brl(k.preco / k.itens.length)} cada`; } },
   { id: 'combo-duplo', titulo: 'Combo Duplo', sub: 'Cinta de 30 barbatanas + gel ou sutiã, você escolhe', nota: () => { const dif = item('combo-duplo').preco - item('cinta-ziper-30').preco; return dif > 0 ? `Só ${brlLimpo(dif)} a mais que a cinta sozinha` : ''; } },
-  { id: 'cinta', titulo: 'Só a cinta', sub: 'Com 30 ou 20 barbatanas' },
+  // As versões saem do catálogo (hoje 30 ou 24 barbatanas)
+  { id: 'cinta', titulo: 'Só a cinta', get sub() { return `Com ${cintasAVenda().map((x) => x.barbatanas).sort((a, b) => b - a).join(' ou ')} barbatanas`; } },
 ];
 
-// Sempre um passo acima: cinta 20 → cinta 30 → combo duplo → combo de 5
+// Sempre um passo acima: cinta 24 (id antigo cinta-ziper-20) → cinta 30 → combo duplo → combo de 5
 const SOBE = {
-  'cinta-ziper-20': ['cinta-ziper-30', 'Mesma cinta, com 10 barbatanas a mais', 'Mais firmeza'],
+  'cinta-ziper-20': ['cinta-ziper-30', 'Mesma cinta, com 30 barbatanas', 'Mais firmeza'],
   'cinta-ziper-30': ['combo-duplo', 'Leve também o gel ou o sutiã'],
   'combo-duplo': ['combo-5', 'Leve o kit completo, com 5 produtos'],
   'combo-4': ['combo-5', 'Leve o kit completo, com 2 sutiãs'],
@@ -485,7 +490,22 @@ function lerSacola() {
   return s.filter((x) => item(x.id) && temPreco(item(x.id)));
 }
 // daConta: a mudança veio da conta (outro aparelho), então não precisa voltar para lá
+// 2 unidades do mesmo avulso viram o pacote "Leve 2", que sai mais barato (o banco cobra o preço do pacote)
+function juntarPacotes(s) {
+  s.forEach((x) => {
+    const pac = !x.calca && !x.extra && x.qtd >= 2 && pacoteDe(x.id);
+    if (!pac || tudoEsgotado(pac)) return;
+    const pares = Math.floor(x.qtd / 2);
+    x.qtd -= pares * 2;
+    const chave = chaveSacola(pac.id);
+    const ja = s.find((y) => y.chave === chave);
+    if (ja) ja.qtd = Math.min(9, ja.qtd + pares);
+    else s.push({ chave, id: pac.id, calca: null, extra: null, qtd: pares });
+  });
+  return s.filter((x) => x.qtd > 0);
+}
 function gravarSacola(s, { daConta = false } = {}) {
+  s = juntarPacotes(s);
   sacolaMemoria = s;
   try { localStorage.setItem('pcf-sacola-2', JSON.stringify(s)); } catch (e) { /* ok */ }
   desenharSacola();
@@ -1386,7 +1406,7 @@ function montarPedido(raiz) {
   // Abaixo das 3 opções: a loja inteira, para ninguém achar que só existem essas
   const todosHTML = () => {
     // Os mesmos itens que a página da loja lista (inclusive os que vêm só nos combos)
-    const naLoja = [...KITS, ...PRODUTOS].filter(visivel);
+    const naLoja = [...KITS, ...PRODUTOS].filter(naVitrine);
     if (!naLoja.length) return '';
     // Quatro fotos juntas, começando pelo que não está nas 3 opções: mostra de cara que há mais coisa
     const dasOpcoes = (x) => ['combo-5', 'combo-duplo', ...cintasAVenda().map((c) => c.id)].includes(x.id);
@@ -1498,12 +1518,17 @@ function avaliacoesHTML(lista = depoimentosValidos()) {
 }
 
 // ---------------- Cards ----------------
+// "Leve 2 por R$ …" no card do avulso que tem pacote
+const leve2HTML = (it) => {
+  const pac = !it.itens && pacoteDe(it.id);
+  return pac && !tudoEsgotado(pac) ? `<span class="leve2">Leve 2 por <b>${brl(pac.preco)}</b></span>` : '';
+};
 // pos: posição na vitrine. As 2 primeiras (a primeira linha no celular) carregam sem esperar a rolagem
 function card(it, pos = 99) {
   const acabou = tudoEsgotado(it);
   const preco = temPreco(it)
     ? `<div class="precos">${it.de ? `<span class="de">${brl(it.de)}</span>` : ''}<span class="por">${brl(it.preco)}</span></div>
-    ${acabou ? '<span class="so-combo">Esgotado</span>' : `<span class="parc"><b>${brl(pix(it.preco))}</b> no Pix</span>`}`
+    ${acabou ? '<span class="so-combo">Esgotado</span>' : `<span class="parc"><b>${brl(pix(it.preco))}</b> no Pix</span>${leve2HTML(it)}`}`
     : '<span class="so-combo">Vem nos combos</span>';
   return `<div class="card">
     <div class="moldura">
@@ -1541,7 +1566,7 @@ function telaInicio() {
 
 function telaLoja() {
   const filtros = [['tudo', 'Tudo'], ['kits', 'Combos'], ['cintas', 'Cintas'], ['sutias', 'Sutiã'], ['tratamento', 'Gel e creme']];
-  const todos = [...KITS, ...PRODUTOS].filter(visivel);
+  const todos = [...KITS, ...PRODUTOS].filter(naVitrine);
   const valor = (x) => (temPreco(x) ? x.preco : Infinity);
   let ordem = 'vendidos';
 
@@ -1566,6 +1591,8 @@ function telaProduto() {
   const pedido = item(idDoCaminho || busca.get('id'));
   const it = pedido && visivel(pedido) ? pedido : item('combo-5');
   const ehKit = !!it.itens;
+  // Pacote "Leve 2": mostra as fotos e o modo de usar do produto avulso
+  const avulso = ehPacote(it) ? item(it.pacote) : it;
   const vende = temPreco(it);
   const usaTam = vende && precisaTamanho(it);
   const acabou = usaTam && tudoEsgotado(it);
@@ -1575,9 +1602,9 @@ function telaProduto() {
   document.title = `${it.nome} | Paola Corpus Fit`;
 
   const pecas = ehKit ? [...new Set([...it.itens, ...(it.escolha || [])])] : [];
-  const fotos = ehKit
+  const fotos = ehKit && !ehPacote(it)
     ? [{ src: it.img }, ...pecas.map((i) => ({ src: item(i).img, txt: nomeCurto(item(i)) }))]
-    : (it.galeria || [{ src: it.img }]);
+    : (avulso.galeria || [{ src: it.img }]);
   const galeria = fotos.map((f, i) => `<figure><img src="${f.src}" alt="${it.nome}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${f.txt ? `<figcaption>${f.txt}</figcaption>` : ''}</figure>`).join('');
   const cat = ({ cintas: 'Cintas', sutias: 'Sutiã', tratamento: 'Gel e creme', kits: 'Combos' })[it.cat];
 
@@ -1598,7 +1625,12 @@ function telaProduto() {
 
   const conta = {};
   if (ehKit) it.itens.forEach((i) => { conta[i] = (conta[i] || 0) + 1; });
-  const vemNoKit = ehKit ? `<div class="grupo"><div class="grupo-titulo">Vem no combo</div><ul class="itens-kit">${Object.entries(conta).map(([i, n]) => `<li><span class="mini">${midia(item(i))}</span>${n > 1 ? `${n} ${item(i).plural || nomeCurto(item(i))}` : item(i).nome}</li>`).join('')}${it.escolha ? `<li><span class="mini">${I.mais}</span>${it.escolha.map((i) => nomeCurto(item(i))).join(' ou ')} (você escolhe)</li>` : ''}</ul></div>` : '';
+  // 1 ou 2 unidades: o avulso e o pacote dele apontam um para o outro
+  const pac = pacoteDe(avulso.id);
+  const quantidade = pac && temPreco(avulso) && (it === avulso || it === pac) ? `<div class="grupo"><div class="grupo-titulo">Quantidade</div>
+    <div class="versoes">${[[avulso, '1 unidade', ''], [pac, '2 unidades', ` · ${brl(pac.preco / 2)} cada`]].map(([x, rotulo, nota]) => `<a href="/produto/${x.id}" aria-current="${x.id === it.id}"><b>${rotulo}</b><small>${tudoEsgotado(x) ? 'Esgotado' : `${brl(x.preco)}${nota}`}</small></a>`).join('')}</div></div>` : '';
+
+  const vemNoKit = ehKit && !ehPacote(it) ? `<div class="grupo"><div class="grupo-titulo">Vem no combo</div><ul class="itens-kit">${Object.entries(conta).map(([i, n]) => `<li><span class="mini">${midia(item(i))}</span>${n > 1 ? `${n} ${item(i).plural || nomeCurto(item(i))}` : item(i).nome}</li>`).join('')}${it.escolha ? `<li><span class="mini">${I.mais}</span>${it.escolha.map((i) => nomeCurto(item(i))).join(' ou ')} (você escolhe)</li>` : ''}</ul></div>` : '';
 
   const [sobeId, sobeTxt] = SOBE[it.id] || [];
   const sobe = sobeId && item(sobeId).preco > it.preco && !tudoEsgotado(item(sobeId)) ? item(sobeId) : null;
@@ -1622,6 +1654,7 @@ function telaProduto() {
         ${vende && temPreco(it) ? confiancaHTML() : ''}
         ${vemNoKit}
         ${versoes}
+        ${quantidade}
         ${vende && it.escolha ? `<div class="grupo" id="escolha"><div class="grupo-titulo">Qual você quer junto?</div>${escolhaHTML(it, extra)}</div>` : ''}
         ${usaTam && !acabou ? `<div class="grupo" id="tamanho">
           <div class="grupo-titulo">Número da calça ou short <button class="link-tam" type="button" data-tabela>${I.regua}Tabela</button></div>
@@ -1633,11 +1666,11 @@ function telaProduto() {
         ${usaTam ? notaPedido() : ''}
         ${freteLigado() ? freteCaixaHTML('fc-produto', lerCepFrete().cep, true) : ''}` :`<div class="grupo"><div class="grupo-titulo">Leve nos combos</div><div class="kits">${kitsCom(it.id).map(cardKit).join('')}</div></div>
         <a class="btn btn-claro btn-bloco" href="${LOJA.whatsapp}" target="_blank" rel="noopener" style="margin-top:14px">${I.whats}Perguntar no WhatsApp</a>`}
-        ${it.pontos ? `<ul class="pontos-prod">${it.pontos.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+        ${avulso.pontos ? `<ul class="pontos-prod">${avulso.pontos.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
         ${junto}
         <div class="detalhes">
           <details open><summary>Descrição</summary><div class="conteudo">${it.desc}</div></details>
-          ${it.uso ? `<details><summary>Como usar</summary><div class="conteudo">${it.uso}</div></details>` : ''}
+          ${avulso.uso ? `<details><summary>Como usar</summary><div class="conteudo">${avulso.uso}</div></details>` : ''}
           ${usaTam ? `<details><summary>Dobra? Marca? Machuca?</summary><div class="conteudo"><p><b>Dobra ou enrola?</b> Não. As barbatanas mantêm a cinta no lugar, mesmo sentada ou treinando.</p><p style="margin-top:10px"><b>Quantas regulagens?</b> Duas regulagens de colchete por dentro e mais o zíper por fora, na frente.</p><p style="margin-top:10px"><b>Marca na roupa?</b> Não marca por baixo da roupa.</p><p style="margin-top:10px"><b>Machuca?</b> Não, no tamanho certo. É cinta no tamanho errado que machuca, por isso a Paola confere o seu antes de enviar. Comece pela regulagem mais folgada, com poucas horas por dia, e aumente aos poucos.</p></div></details>` : ''}
           ${usaTam ? `<details><summary>Tabela de medidas</summary><div class="conteudo">${tabelaHTML()}<p style="margin-top:10px">A cinta estica, então o que vale é o número da calça ou short, não a medida em centímetros.</p></div></details>` : ''}
           <details><summary>Entrega e pagamento</summary><div class="conteudo">Enviamos de ${esc(LOJA.cidade)} para todo o Brasil. Pix com ${pctPix()} de desconto ou ${textoCartao()}. ${textoPostagem() ? `${textoPostagem()} ` : ''}${freteLigado() ? `O frete e o prazo saem pelo seu CEP, em "Frete e prazo".${Number.isFinite(LOJA.freteGratis) ? ` Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}.` : ''}` : 'O prazo de entrega a Paola confirma no WhatsApp.'} Pode desistir em até 7 dias do recebimento: veja <a href="trocas.html">Trocas e devoluções</a>.</div></details>
@@ -1648,7 +1681,7 @@ function telaProduto() {
   // Bloco "no dia a dia" só onde tem cinta
   $('#dia-a-dia').hidden = !usaTam;
   mostrarAvaliacoes();
-  $('#relacionados').innerHTML = [...KITS, ...PRODUTOS].filter((x) => visivel(x) && x.id !== it.id).slice(0, 4).map((x) => card(x)).join('');
+  $('#relacionados').innerHTML = [...KITS, ...PRODUTOS].filter((x) => naVitrine(x) && x.id !== it.id && x.id !== it.pacote).slice(0, 4).map((x) => card(x)).join('');
   if (!vende || acabou) return;
 
   // Frete deste produto (uma unidade) pelo CEP guardado ou digitado aqui
