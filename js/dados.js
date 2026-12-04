@@ -16,7 +16,9 @@ const LOJA = {
   antesDepois: 'https://www.instagram.com/stories/highlights/18047489036211417/',
   arroba: '@paolacorpusfit',
   cidade: 'Conceição de Macabu, RJ',
-  freteGratis: 299,
+  // Sem frete grátis desde 04/12/2026 (pedido do Thales): todo pedido paga o frete do CEP.
+  // Um número aqui (ou no painel, em Loja > Vendas) volta a dar frete grátis acima desse valor.
+  freteGratis: null,
   pix: 0.05,
   // Sem juros (a loja assume, igual ao "parcelado vendedor" do Mercado Pago) e o máximo no cartão, com juros para a cliente acima disso
   parcelas: 2,
@@ -30,14 +32,14 @@ const LOJA = {
   // Frete pelo CEP (painel > Loja > Frete; regras em js/frete.js). O que vale é a tabela do banco; esta é só a de reserva.
   // PAC de balcão dos Correios, 1 kg, caixa 30 x 25 x 8 cm, do CEP 28740-000, consultas de 23/11/2026.
   // Em cada faixa, o maior valor e o maior prazo consultados (capitais: RJ; SP e SC; BA; PB; PA; AM e RR)
-  // 04/12/2026: RJ e Sudeste/Sul subiram para o maior valor que a Paola paga nos envios reais
-  // (RJ "30 a 35", SP "40 a 47"; exemplos de clientes em Duque de Caxias e Guarulhos)
+  // 04/12/2026: RJ e Sudeste/Sul usam a média do que a Paola paga nos envios reais
+  // (RJ "30, 35" = R$ 32,50; SP "40, 45, 47" = R$ 44; exemplos de clientes em Duque de Caxias e Guarulhos)
   frete: {
     ligado: false,
     cepOrigem: '28740000',
     faixas: [
-      { valor: 35, dias: 6, ufs: ['RJ'] },
-      { valor: 47, dias: 8, ufs: ['MG', 'SP', 'ES', 'PR', 'SC'] },
+      { valor: 32.5, dias: 6, ufs: ['RJ'] },
+      { valor: 44, dias: 8, ufs: ['MG', 'SP', 'ES', 'PR', 'SC'] },
       { valor: 71, dias: 7, ufs: ['DF', 'GO', 'RS', 'BA', 'MS'] },
       { valor: 97.2, dias: 8, ufs: ['SE', 'TO', 'MT', 'AL', 'PE', 'PB', 'PI'] },
       { valor: 115.3, dias: 10, ufs: ['RN', 'CE', 'MA', 'PA'] },
@@ -149,8 +151,8 @@ const KITS = [
     itens: ['cinta-ziper-30', 'sutia-reforcado', 'sutia-reforcado', 'gel-pimenta', 'creme-pimenta'],
     de: 1089,
     preco: 479.99,
-    frase: 'Cinta de 30, 2 sutiãs, gel e creme, com frete grátis.',
-    desc: 'Tudo para usar a cinta todo dia: a cinta de 30 barbatanas, 2 sutiãs reforçados (ninguém merece ter um sutiã só), o gel termoativo e o creme de massagem. E chega com frete grátis.',
+    frase: 'Cinta de 30, 2 sutiãs, gel e creme.',
+    desc: 'Tudo para usar a cinta todo dia: a cinta de 30 barbatanas, 2 sutiãs reforçados (ninguém merece ter um sutiã só), o gel termoativo e o creme de massagem.',
   },
   // Lançado em 27/11/2026 (arte "Combão dos Sonhos" da Paola)
   {
@@ -163,8 +165,8 @@ const KITS = [
     itens: ['cinta-ziper-30', 'sutia-reforcado', 'gel-pimenta', 'creme-pimenta'],
     de: 989.99,
     preco: 449.99,
-    frase: 'Cinta de 30, sutiã, gel e creme, com frete grátis.',
-    desc: '4 produtos para realçar sua beleza e confiança: a cinta de zíper com 30 barbatanas, o sutiã reforçado, o gel termoativo e o creme para massagem. E chega com frete grátis.',
+    frase: 'Cinta de 30, sutiã, gel e creme.',
+    desc: '4 produtos para realçar sua beleza e confiança: a cinta de zíper com 30 barbatanas, o sutiã reforçado, o gel termoativo e o creme para massagem.',
   },
   {
     id: 'combo-duplo',

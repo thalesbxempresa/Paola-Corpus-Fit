@@ -3152,7 +3152,7 @@ function secaoFrete(l) {
   const estados = Frete.estadosPorFaixa(f.cepOrigem);
   const origem = Frete.uf(f.cepOrigem);
   return `<section class="pn-card" id="secao-frete"><h2>Frete</h2>
-      <p class="pn-texto">A cliente digita o CEP no produto, no carrinho ou ao finalizar, e o site mostra o frete e o prazo. Não precisa de cadastro nos Correios: o valor sai desta tabela, pela distância entre o seu estado e o dela. O frete entra no total e é cobrado junto com o pedido. Acima de "Frete grátis acima de", ela não paga frete.</p>
+      <p class="pn-texto">A cliente digita o CEP no produto, no carrinho ou ao finalizar, e o site mostra o frete e o prazo. Não precisa de cadastro nos Correios: o valor sai desta tabela, pela distância entre o seu estado e o dela. O frete entra no total e é cobrado junto com o pedido. Se "Frete grátis acima de" (em Vendas) tiver um valor, acima dele a cliente não paga frete.</p>
       ${chave('Calcular o frete pelo CEP', 'freteLigado', f.ligado, { ajuda: 'Só liga com todas as faixas preenchidas. Desligado, a loja segue como antes, sem cobrar frete.' })}
       ${campo('CEP de onde os pedidos saem', 'freteCep', f.cepOrigem ? `${f.cepOrigem.slice(0, 5)}-${f.cepOrigem.slice(5)}` : '', { attrs: 'inputmode="numeric" placeholder="00000-000" maxlength="9"' })}
       ${campo('Prazo para postar (dias úteis depois do pagamento)', 'prazoPostagem', Number.isInteger(l.prazoPostagem) ? l.prazoPostagem : '', { tipo: 'number', attrs: 'inputmode="numeric" min="0" max="15" placeholder="Ex.: 2"', ajuda: 'Aparece para a cliente e soma no prazo de entrega: "chega em até X dias úteis depois do pagamento". Vazio: o site mostra o prazo só depois da postagem.' })}
@@ -3217,7 +3217,7 @@ function abaLoja(alvo) {
       </section>
       <section class="pn-card"><h2>Vendas</h2>
         <div class="pn-2">
-          ${campo('Frete grátis acima de', 'freteGratis', precoTxt(l.freteGratis), { attrs: 'inputmode="decimal"' })}
+          ${campo('Frete grátis acima de', 'freteGratis', precoTxt(l.freteGratis), { attrs: 'inputmode="decimal" placeholder="Sem frete grátis"', ajuda: 'Vazio: todo pedido paga o frete do CEP.' })}
           ${campo('Desconto no Pix (%)', 'pixPct', precoTxt(Math.round(l.pix * 1000) / 10), { attrs: 'inputmode="decimal"' })}
         </div>
         <div class="pn-2">
@@ -3313,7 +3313,7 @@ function abaLoja(alvo) {
     const parcelas = Number(el.parcelas.value);
     const zap = el.whatsappNumero.value.replace(/\D/g, '');
     if (zap && zap.length < 12) return falhar('O WhatsApp precisa ter 55, DDD e número. Ex.: 5521999999999.');
-    if (frete === null || Number.isNaN(frete)) return falhar('O frete grátis precisa ser um valor. Ex.: 299.');
+    if (Number.isNaN(frete)) return falhar('O frete grátis precisa ser um valor (ex.: 299) ou ficar vazio, para não ter frete grátis.');
     if (pixPct === null || Number.isNaN(pixPct) || pixPct > 50) return falhar('O desconto no Pix precisa ficar entre 0 e 50%.');
     const lidoFrete = lerSecaoFrete(form);
     if (lidoFrete.erro) return falhar(lidoFrete.erro);

@@ -95,6 +95,8 @@ const mascaraCep = (v) => { const d = String(v || '').replace(/\D/g, '').slice(0
 // Valor e prazo saem da tabela da loja pelo CEP (js/frete.js); o banco refaz a mesma conta ao registrar o pedido.
 // O CEP que a cliente calculou fica neste aparelho e vale no produto, no carrinho e na finalização.
 const freteLigado = () => Frete.ligado(LOJA);
+// Frete grátis só com um valor no painel (Loja > Vendas). Vazio: todo pedido paga o frete do CEP
+const temFreteGratis = () => Number.isFinite(LOJA.freteGratis);
 const freteDe = (cep, produtos) => Frete.calcular(LOJA, cep, produtos);
 const CEP_FRETE = 'pcf-frete-cep';
 const lerCepFrete = () => lerJSON(CEP_FRETE, {});
@@ -200,7 +202,7 @@ function freteResultadoHTML(c, produtos) {
   if (!fr) return '';
   if (fr.erro) return '<span class="fc-erro">Confira o CEP: são 8 números.</span>';
   const lugar = lugarCep(c);
-  return `${fr.gratis ? '<b class="fc-gratis">Frete grátis</b>' : `<b>${brl(fr.valor)}</b> de frete`}${lugar ? ` para ${esc(lugar)}` : ''} · ${textoPrazo(fr.dias)}${fr.gratis || !Number.isFinite(LOJA.freteGratis) ? '' : `. Grátis acima de ${brlLimpo(LOJA.freteGratis)}`}`;
+  return `${fr.gratis ? '<b class="fc-gratis">Frete grátis</b>' : `<b>${brl(fr.valor)}</b> de frete`}${lugar ? ` para ${esc(lugar)}` : ''} · ${textoPrazo(fr.dias)}${fr.gratis || !temFreteGratis() ? '' : `. Grátis acima de ${brlLimpo(LOJA.freteGratis)}`}`;
 }
 // Caixa "Frete e prazo" (produto e carrinho)
 // Prazo por estado, direto da tabela de frete do painel, para ela ver antes de digitar o CEP.
@@ -339,7 +341,7 @@ const MENU = [
 function montarTopo() {
   const pagina = document.body.dataset.pagina;
   const kit = item('combo-5');
-  const avisos = [`${kit.sub || kit.nome} por ${brl(kit.preco)}`, pagaNoSite() ? `${pctPix()} off no Pix ou ${LOJA.parcelas}x sem juros` : 'Você só paga depois de falar com a Paola', `Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}`];
+  const avisos = [`${kit.sub || kit.nome} por ${brl(kit.preco)}`, pagaNoSite() ? `${pctPix()} off no Pix ou ${LOJA.parcelas}x sem juros` : 'Você só paga depois de falar com a Paola', temFreteGratis() ? `Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}` : 'Enviamos para todo o Brasil'];
   $('#topo').innerHTML = `
   <div class="aviso" aria-live="off"><span>${avisos[0]}</span></div>
   <header class="cab">
@@ -653,7 +655,7 @@ function desenharSacola() {
   const cupom = cupomAtual();
   const desconto = descontoCupom(sub, cupom);
   const produtos = somaCentavos(sub, -desconto);
-  const falta = Math.max(0, LOJA.freteGratis - produtos);
+  const falta = temFreteGratis() ? Math.max(0, LOJA.freteGratis - produtos) : 0;
   // Sugestão: subir um degrau (cinta 20 → 30 → combo duplo → combo de 5)
   const base = s.find((x) => SOBE[x.id] && item(SOBE[x.id][0]).preco > item(x.id).preco && !s.some((y) => y.id === SOBE[x.id][0]) && !calcaEsgotada(item(SOBE[x.id][0]), x.calca));
   const [paraId, chamada, rotulo] = base ? SOBE[base.id] : [];
@@ -661,7 +663,7 @@ function desenharSacola() {
   const algumaEsgotada = s.some(linhaEsgotada);
 
   corpo.innerHTML = `
-    <div class="frete">${falta > 0 ? `Faltam <b>${brl(falta)}</b> para o frete grátis` : '🎉 Você ganhou frete grátis'}<div class="trilho"><i style="width:${Math.min(100, (produtos / LOJA.freteGratis) * 100)}%"></i></div></div>
+    ${temFreteGratis() ? `<div class="frete">${falta > 0 ? `Faltam <b>${brl(falta)}</b> para o frete grátis` : '🎉 Você ganhou frete grátis'}<div class="trilho"><i style="width:${Math.min(100, (produtos / LOJA.freteGratis) * 100)}%"></i></div></div>` : ''}
     ${s.map((x) => {
       const it = item(x.id);
       return `<div class="item-sacola" data-chave="${x.chave}">
@@ -1312,7 +1314,7 @@ const tabelaHTML = () => `<table class="tabela-mini"><thead><tr><th>Tamanho</th>
   <tbody>${TABELA.map((x) => `<tr data-linha="${x.t}"><td>${x.t}</td><td>${faixaCalca(x)}</td></tr>`).join('')}</tbody></table>`;
 // Reduz o risco na hora do clique: nada é cobrado no site e o tamanho é conferido antes
 const notaPedido = () => `<p class="pedido-nota">${I.escudo}<span>${pagaNoSite()
-  ? `Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}. Pague no Pix ou no cartão aqui no site, e a Paola confere seu tamanho antes de enviar.`
+  ? `${temFreteGratis() ? `Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}. ` : ''}Pague no Pix ou no cartão aqui no site, e a Paola confere seu tamanho antes de enviar.`
   : 'Você só paga depois de falar com a Paola no WhatsApp. Ela confirma seu tamanho antes de enviar.'}</span></p>`;
 // O botão fala do que a cliente ganha, não do que ela precisa fazer
 const textoBotao = () => 'Comprar agora';
@@ -1673,7 +1675,7 @@ function telaProduto() {
           ${avulso.uso ? `<details><summary>Como usar</summary><div class="conteudo">${avulso.uso}</div></details>` : ''}
           ${usaTam ? `<details><summary>Dobra? Marca? Machuca?</summary><div class="conteudo"><p><b>Dobra ou enrola?</b> Não. As barbatanas mantêm a cinta no lugar, mesmo sentada ou treinando.</p><p style="margin-top:10px"><b>Quantas regulagens?</b> Duas regulagens de colchete por dentro e mais o zíper por fora, na frente.</p><p style="margin-top:10px"><b>Marca na roupa?</b> Não marca por baixo da roupa.</p><p style="margin-top:10px"><b>Machuca?</b> Não, no tamanho certo. É cinta no tamanho errado que machuca, por isso a Paola confere o seu antes de enviar. Comece pela regulagem mais folgada, com poucas horas por dia, e aumente aos poucos.</p></div></details>` : ''}
           ${usaTam ? `<details><summary>Tabela de medidas</summary><div class="conteudo">${tabelaHTML()}<p style="margin-top:10px">A cinta estica, então o que vale é o número da calça ou short, não a medida em centímetros.</p></div></details>` : ''}
-          <details><summary>Entrega e pagamento</summary><div class="conteudo">Enviamos de ${esc(LOJA.cidade)} para todo o Brasil. Pix com ${pctPix()} de desconto ou ${textoCartao()}. ${textoPostagem() ? `${textoPostagem()} ` : ''}${freteLigado() ? `O frete e o prazo saem pelo seu CEP, em "Frete e prazo".${Number.isFinite(LOJA.freteGratis) ? ` Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}.` : ''}` : 'O prazo de entrega a Paola confirma no WhatsApp.'} Pode desistir em até 7 dias do recebimento: veja <a href="trocas.html">Trocas e devoluções</a>.</div></details>
+          <details><summary>Entrega e pagamento</summary><div class="conteudo">Enviamos de ${esc(LOJA.cidade)} para todo o Brasil. Pix com ${pctPix()} de desconto ou ${textoCartao()}. ${textoPostagem() ? `${textoPostagem()} ` : ''}${freteLigado() ? `O frete e o prazo saem pelo seu CEP, em "Frete e prazo".${temFreteGratis() ? ` Frete grátis acima de ${brlLimpo(LOJA.freteGratis)}.` : ''}` : 'O prazo de entrega a Paola confirma no WhatsApp.'} Pode desistir em até 7 dias do recebimento: veja <a href="trocas.html">Trocas e devoluções</a>.</div></details>
         </div>
       </div>
     </div>`;
@@ -2118,7 +2120,7 @@ function preencherValores() {
   // Os textos fixos seguem o modo de pagamento: no site (o que vem escrito no HTML) ou pelo WhatsApp
   const cidade = esc(LOJA.cidade.split(',')[0]);
   const textos = pagaNoSite() ? {
-    hero: `${kit.preco >= LOJA.freteGratis ? 'Frete grátis no kit. ' : ''}Pague no Pix ou no cartão aqui no site, e a Paola confere seu tamanho antes de enviar.`,
+    hero: `${temFreteGratis() && kit.preco >= LOJA.freteGratis ? 'Frete grátis no kit. ' : ''}Pague no Pix ou no cartão aqui no site, e a Paola confere seu tamanho antes de enviar.`,
     passo2: `Paga aqui no site: Pix com ${pctPix()} de desconto ou ${textoCartao()}`,
     passo3: 'A Paola confere seu tamanho antes de enviar. Se precisar, ela te chama no WhatsApp',
     faq: `<summary>Como é o pagamento?</summary><p>Você paga aqui no site, com a proteção do Mercado Pago: no Pix (com ${pctPix()} de desconto) ou no ${textoCartao()}. Depois, a Paola confere seu tamanho e envia de ${cidade} para todo o Brasil.</p>`,
@@ -2140,7 +2142,7 @@ function alternarTopo(kit) {
   const caixa = $('.hero-foto.hero-combo');
   const arte = caixa && $('.hero-campanha', caixa);
   if (!arte) return;
-  const vale = Math.abs(kit.preco - CAMPANHA_TOPO.preco) < 0.005 && Number(kit.de) === CAMPANHA_TOPO.de && kit.preco >= LOJA.freteGratis
+  const vale = Math.abs(kit.preco - CAMPANHA_TOPO.preco) < 0.005 && Number(kit.de) === CAMPANHA_TOPO.de && temFreteGratis() && kit.preco >= LOJA.freteGratis
     && Date.now() <= Date.parse(CAMPANHA_TOPO.ate);
   if (!vale) {
     arte.hidden = true;
