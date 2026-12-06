@@ -4,7 +4,8 @@
 //   (bio do Instagram, TikTok, Instagram, link de parceira com ?cupom=, direto ou outra)
 // - tipos: visita (uma por sessão, na página de entrada), pagina (uma por sessão e página),
 //   sacola, checkout e pagamento (foi para o pagamento com o pedido registrado)
-// - aparelho da equipe não conta: painel logado neste navegador ou ?equipe=1 (?equipe=0 desfaz)
+// - aparelho da equipe conta à parte ("equipe"): painel logado neste navegador ou ?equipe=1 (?equipe=0 desfaz).
+//   O banco também separa a internet onde o painel foi aberto (24 h), o servidor dos agentes e robôs/fora do Brasil
 // Sem a função nova no banco (migração supabase/funil-origem.sql), cai no contador antigo
 // =============================================================
 (() => {
@@ -71,12 +72,14 @@
   };
 
   function evento(tipo) {
-    if (equipe()) return;
     if (!umaVez(tipo === 'pagina' ? `pcf-ev-pagina-${pagina}` : `pcf-ev-${tipo}`)) return;
-    enviar('registrar_evento_origem', { p_tipo: tipo, p_pagina: pagina, p_origem: origem.origem, p_cupom: origem.cupom || '' })
+    const daEquipe = equipe();
+    const corpo = { p_tipo: tipo, p_pagina: pagina, p_origem: origem.origem, p_cupom: origem.cupom || '' };
+    if (daEquipe) corpo.p_equipe = true;
+    enviar('registrar_evento_origem', corpo)
       .catch(() => {
-        // Banco ainda sem a migração: os três passos antigos continuam contando
-        if (['visita', 'sacola', 'checkout'].includes(tipo)) enviar('registrar_evento', { p_tipo: tipo }).catch(() => {});
+        // Banco ainda sem a migração: os três passos antigos continuam contando (só para clientes)
+        if (!daEquipe && ['visita', 'sacola', 'checkout'].includes(tipo)) enviar('registrar_evento', { p_tipo: tipo }).catch(() => {});
       });
   }
 

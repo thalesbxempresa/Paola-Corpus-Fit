@@ -182,6 +182,7 @@ const Local = {
     await this.salvarCatalogo(estado.catalogo);
   },
   async funil() { return null; },
+  async marcarRede() {},
   async eventos() {
     const proprios = Object.entries(lerJSON('pcf-eventos', {})).flatMap(([dia, t]) => Object.entries(t).map(([tipo, total]) => ({ dia, tipo, total })));
     const ex = lerJSON(EXEMPLOS, null);
@@ -329,6 +330,8 @@ const Nuvem = (() => {
       const { data, error } = await sb.rpc('admin_funil', { p_dias: 400 });
       return error ? null : data;
     },
+    // A internet deste aparelho passa a contar como equipe por 24 horas (supabase/acessos-equipe.sql)
+    async marcarRede() { await sb.rpc('admin_marcar_rede'); },
     async lerBanco() {
       const itens = checar(await sb.from('itens').select('*').order('id'));
       const cfg = checar(await sb.from('loja_config').select('dados').eq('id', 1).maybeSingle());
@@ -597,6 +600,7 @@ async function abrirPainel() {
 let ultimaCarga = 0;
 let pedidoMaisNovo = 0; // Data do pedido mais recente já visto, para perceber quando chega outro
 const carregarDados = async () => {
+  Banco.marcarRede().catch(() => {});
   [estado.pedidos, estado.eventos, estado.funil] = await Promise.all([Banco.pedidos(), Banco.eventos(), Banco.funil().catch(() => null)]);
   ultimaCarga = Date.now();
   estado.pedidos.forEach((p) => { pedidoMaisNovo = Math.max(pedidoMaisNovo, new Date(p.data).getTime()); });
@@ -1138,13 +1142,16 @@ function fazerHTML() {
   <h2 class="pn-titulo-secao">Como estão as vendas</h2>`;
 }
 
-// De onde vêm as visitas: contadores por origem (medir.js). Aparelhos da equipe não entram
+// De onde vêm as visitas: contadores por origem (medir.js). Equipe e robôs ficam fora da conta, em nota à parte
 const ORIGENS = { bio: 'Bio do Instagram', instagram: 'Instagram (outros)', tiktok: 'TikTok', parceira: 'Link de parceira', direto: 'Direto', outra: 'Outros sites' };
 function funilOrigemHTML(iniDia) {
   if (!Array.isArray(estado.funil)) {
     return Banco.modo === 'supabase' ? '<section class="pn-card"><h2>De onde vêm as visitas</h2><p class="pn-nota">A medição por origem ainda não foi ligada no banco.</p></section>' : '';
   }
-  const linhas = estado.funil.filter((e) => e.dia >= iniDia);
+  const doPeriodo = estado.funil.filter((e) => e.dia >= iniDia);
+  const linhas = doPeriodo.filter((e) => (e.publico || 'cliente') === 'cliente');
+  const visitasDe = (pub) => doPeriodo.filter((e) => e.publico === pub && e.tipo === 'visita').reduce((t, e) => t + Number(e.total), 0);
+  const [daEquipe, deRobos] = [visitasDe('equipe'), visitasDe('robo')];
   const soma = (f) => linhas.filter(f).reduce((t, e) => t + Number(e.total), 0);
   const etapas = (f) => ['visita', 'sacola', 'checkout', 'pagamento'].map((tipo) => soma((e) => f(e) && e.tipo === tipo));
   const porOrigem = Object.keys(ORIGENS).map((o) => [ORIGENS[o], etapas((e) => e.origem === o)]).filter(([, v]) => v.some(Boolean));
@@ -1157,7 +1164,8 @@ function funilOrigemHTML(iniDia) {
     ${porOrigem.length ? `<div class="pn-tabela"><table>
       <thead><tr><th>Origem</th><th>Visitas</th><th>Carrinho</th><th>Finalizou</th><th>Foi pagar</th></tr></thead>
       <tbody>${porOrigem.map(linha).join('')}${porCupom.map(linha).join('')}</tbody></table></div>` : VAZIO_GRAFICO('Ainda sem visitas medidas neste período.')}
-    <p class="pn-nota">Visitas por página: ${paginas}. Aparelhos da equipe não contam: o painel logado neste aparelho ou o site aberto uma vez com ?equipe=1.</p></section>`;
+    <p class="pn-nota">Visitas por página: ${paginas}.</p>
+    <p class="pn-nota">Só clientes. Fora da conta neste período: ${num(daEquipe)} ${daEquipe === 1 ? 'visita' : 'visitas'} da equipe e ${num(deRobos)} de robôs ou de fora do Brasil. Conta como equipe o aparelho com o painel aberto, a mesma internet dele por 24 horas e o site aberto uma vez com ?equipe=1.</p></section>`;
 }
 
 function desenharResumo(alvo) {
