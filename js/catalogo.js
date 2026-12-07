@@ -143,7 +143,8 @@ const Catalogo = (() => {
     const r = await rpc('registrar_pedido', { p });
     if (!r.ok) throw new Error('Pedido não registrado');
     gravar(FILA, JSON.stringify((parse(ler(FILA)) || []).filter((x) => x.id !== p.id)));
-    return `pagamento.html?p=${encodeURIComponent(p.id)}`;
+    // A página de pagamento abre o formulário já na forma escolhida aqui
+    return `pagamento.html?p=${encodeURIComponent(p.id)}&forma=${p.pagamento === 'Cartão' ? 'cartao' : 'pix'}`;
   }
 
   // Conta da cliente: login próprio da loja (e-mail e senha), para ela ver os pedidos em qualquer aparelho.

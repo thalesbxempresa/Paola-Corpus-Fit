@@ -1153,7 +1153,7 @@ function funilOrigemHTML(iniDia) {
   const visitasDe = (pub) => doPeriodo.filter((e) => e.publico === pub && e.tipo === 'visita').reduce((t, e) => t + Number(e.total), 0);
   const [daEquipe, deRobos] = [visitasDe('equipe'), visitasDe('robo')];
   const soma = (f) => linhas.filter(f).reduce((t, e) => t + Number(e.total), 0);
-  const etapas = (f) => ['visita', 'sacola', 'checkout', 'pagamento'].map((tipo) => soma((e) => f(e) && e.tipo === tipo));
+  const etapas = (f) => ['visita', 'sacola', 'checkout', 'pagamento', 'pag_tentou'].map((tipo) => soma((e) => f(e) && e.tipo === tipo));
   const porOrigem = Object.keys(ORIGENS).map((o) => [ORIGENS[o], etapas((e) => e.origem === o)]).filter(([, v]) => v.some(Boolean));
   const porCupom = [...new Set(linhas.filter((e) => e.origem === 'parceira' && e.cupom).map((e) => e.cupom))]
     .map((c) => [`↳ cupom ${esc(c)}`, etapas((e) => e.cupom === c)]);
@@ -1162,9 +1162,9 @@ function funilOrigemHTML(iniDia) {
   const linha = ([nome, v]) => `<tr><td>${nome}</td>${v.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`;
   return `<section class="pn-card"><h2>De onde vêm as visitas</h2>
     ${porOrigem.length ? `<div class="pn-tabela"><table>
-      <thead><tr><th>Origem</th><th>Visitas</th><th>Carrinho</th><th>Finalizou</th><th>Foi pagar</th></tr></thead>
+      <thead><tr><th>Origem</th><th>Visitas</th><th>Carrinho</th><th>Finalizou</th><th>Foi pagar</th><th>Apertou Pagar</th></tr></thead>
       <tbody>${porOrigem.map(linha).join('')}${porCupom.map(linha).join('')}</tbody></table></div>` : VAZIO_GRAFICO('Ainda sem visitas medidas neste período.')}
-    <p class="pn-nota">Visitas por página: ${paginas}.</p>
+    <p class="pn-nota">Visitas por página: ${paginas}. Erro na hora de pagar (cartão recusado ou formulário que não abriu): ${num(soma((e) => e.tipo === 'pag_erro'))}.</p>
     <p class="pn-nota">Só clientes. Fora da conta neste período: ${num(daEquipe)} ${daEquipe === 1 ? 'visita' : 'visitas'} da equipe e ${num(deRobos)} de robôs ou de fora do Brasil. Conta como equipe o aparelho com o painel aberto, a mesma internet dele por 24 horas e o site aberto uma vez com ?equipe=1.</p></section>`;
 }
 
@@ -1342,7 +1342,7 @@ function linkDePagamento(p) {
   if (p.status !== 'novo' || pagoOnline(p) || p.conferir) return null;
   const modo = modoPagamento();
   if (modo === 'desligado') return null;
-  if (modo === 'site' && p.origem !== 'manual') return new URL(`pagamento.html?p=${encodeURIComponent(p.id)}`, location.href).href;
+  if (modo === 'site' && p.origem !== 'manual') return new URL(`pagamento.html?p=${encodeURIComponent(p.id)}&forma=${p.pagamento === 'Cartão' ? 'cartao' : 'pix'}`, location.href).href;
   return p.mercadopago?.link || null;
 }
 

@@ -9,6 +9,9 @@ window.telaPagamento = function telaPagamento() {
   const caixa = document.querySelector('#pagamento');
   const id = new URLSearchParams(location.search).get('p') || '';
   const linkPedido = `acompanhar.html?p=${encodeURIComponent(id)}`;
+  // Forma que a cliente escolheu na finalização: o formulário já abre nela (sem forma no link, abre no Pix).
+  // Sem nada marcado, o botão Pagar do Mercado Pago não faz nada e não avisa: foi onde as clientes travaram (07/12)
+  const forma = new URLSearchParams(location.search).get('forma') === 'cartao' ? 'cartao' : 'pix';
   // Sem juros até d.parcelas; acima disso, até d.parcelasMax, a cliente paga os juros
   const textoParcelas = (d) => {
     const sj = Number(d.parcelas) || 1;
@@ -18,6 +21,9 @@ window.telaPagamento = function telaPagamento() {
   };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
 
+  const zapPagar = (numero) => (LOJA.whatsappNumero
+    ? `https://wa.me/${LOJA.whatsappNumero}?text=${encodeURIComponent(`Oi, Paola! Quero pagar o pedido ${numero}.`)}`
+    : LOJA.whatsapp);
   const falha = (titulo, texto) => {
     caixa.innerHTML = `<h1 class="titulo">${titulo}</h1>
       <p class="acomp-cancelado">${texto}</p>
@@ -63,7 +69,8 @@ window.telaPagamento = function telaPagamento() {
       <p class="dica-tam erro" data-aviso role="alert" hidden></p>
       <div id="paymentBrick_container"></div>
       <div class="pag-espera" data-espera></div>
-      <p class="pag-seguro">${I.escudo}<span>Os dados do cartão vão direto para o Mercado Pago. A loja não vê nem guarda o número do seu cartão.</span></p>`;
+      <p class="pag-seguro">${I.escudo}<span>Os dados do cartão vão direto para o Mercado Pago. A loja não vê nem guarda o número do seu cartão.</span></p>
+      <p class="pag-ajuda">Travou ou ficou com dúvida? <a href="${esc(zapPagar(d.numero))}" target="_blank" rel="noopener">A Paola te ajuda a pagar pelo WhatsApp</a></p>`;
     caixa.querySelector('[data-numero]').textContent = d.numero;
     const aviso = caixa.querySelector('[data-aviso]');
     const espera = caixa.querySelector('[data-espera]');
@@ -113,13 +120,16 @@ window.telaPagamento = function telaPagamento() {
 
     const enviar = async ({ selectedPaymentMethod, paymentMethod, formData }) => {
       mostrarAviso('');
+      Catalogo.evento('pag_tentou');
       const r = await Catalogo.pagamento({ acao: 'pagar', id, tentativa: novoId(), metodo: selectedPaymentMethod || paymentMethod || '', dados: formData, device: window.MP_DEVICE_SESSION_ID || '' }).catch(() => ({}));
       if (!r.ok) {
+        Catalogo.evento('pag_erro');
         mostrarAviso(ERROS[r.erro] || 'Não deu para concluir agora. Tente de novo ou fale com a Paola.');
         if (r.erro === 'pago' || r.erro === 'fechado') location.replace(linkPedido);
         throw new Error('pagamento não concluído');
       }
       if (r.status === 'rejected') {
+        Catalogo.evento('pag_erro');
         mostrarAviso('O pagamento não foi aprovado. Confira os dados ou tente outro cartão ou o Pix.');
         throw new Error('pagamento recusado');
       }
@@ -132,16 +142,26 @@ window.telaPagamento = function telaPagamento() {
       if (controle) return;
       // Se o formulário não aparecer (internet ruim, Mercado Pago fora do ar), a cliente não fica olhando para o vazio
       const demora = setTimeout(() => mostrarAviso('O formulário está demorando para abrir. Atualize a página ou fale com a Paola.'), 15000);
+      let pronto = false;
       controle = await bricks.create('payment', 'paymentBrick_container', {
         initialization: { amount: d.cartao },
         customization: {
           // Cartão de crédito e Pix. Débito fica de fora até ser testado com a conta da loja
           paymentMethods: { creditCard: 'all', bankTransfer: ['pix'], maxInstallments: d.parcelasMax || d.parcelas },
-          visual: { style: { customVariables: { baseColor: '#B03A5B' } } },
+          visual: {
+            defaultPaymentOption: forma === 'cartao' ? { creditCardForm: true } : { bankTransferForm: true },
+            style: { customVariables: { baseColor: '#B03A5B' } },
+          },
         },
         callbacks: {
-          onReady: () => clearTimeout(demora),
-          onError: () => { clearTimeout(demora); mostrarAviso('Não deu para carregar o formulário. Atualize a página ou fale com a Paola.'); },
+          onReady: () => { pronto = true; clearTimeout(demora); },
+          // Erro depois de pronto (ex.: cartão não aceito) o próprio formulário mostra no campo; o aviso de cima é só para o que impede de pagar
+          onError: (erro) => {
+            Catalogo.evento('pag_erro');
+            if (pronto && erro?.type !== 'critical') return;
+            clearTimeout(demora);
+            mostrarAviso('Não deu para carregar o formulário. Atualize a página ou fale com a Paola.');
+          },
           onSubmit: (dadosDoFormulario) => enviar(dadosDoFormulario),
         },
       });

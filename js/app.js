@@ -1891,7 +1891,7 @@ function pedidoAcompanhadoHTML(p, volta = null) {
   const atual = ETAPAS.findIndex(([id]) => id === p.status);
   // Com o pagamento no site, ou com o pedido liberado pela loja, o botão abre a página de pagamento da própria loja.
   // O endereço é montado aqui: o que vem do banco só diz se o pedido foi liberado
-  const pagar = p.status === 'novo' && (pagaNoSite() || p.link_pagamento) ? `pagamento.html?p=${encodeURIComponent(p.id)}` : null;
+  const pagar = p.status === 'novo' && (pagaNoSite() || p.link_pagamento) ? `pagamento.html?p=${encodeURIComponent(p.id)}&forma=${p.pagamento === 'Cartão' ? 'cartao' : 'pix'}` : null;
   const textoNovo = pagar || pagaNoSite() ? 'Recebemos seu pedido. Assim que o pagamento for aprovado, esta etapa muda sozinha.' : null;
   const cancelado = p.status === 'cancelado';
   const ehCorreios = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(p.rastreio_codigo || '');
