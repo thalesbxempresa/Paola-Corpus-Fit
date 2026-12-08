@@ -4,5 +4,6 @@ Disallow: /conta.html
 Disallow: /acompanhar.html
 Disallow: /pagamento.html
 Disallow: /parceira.html
+Disallow: /comunidade/
 
 Sitemap: https://paolacorpusfit.com.br/sitemap.xml

@@ -22,6 +22,11 @@
       ],
       "destination": "/produto/:id",
       "permanent": true
+    },
+    {
+      "source": "/comunidade",
+      "destination": "/comunidade/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -52,6 +57,14 @@
     {
       "source": "/produto/:id",
       "destination": "/api/produto?id=:id"
+    },
+    {
+      "source": "/comunidade/",
+      "destination": "https://comunidade-corpos-fit.vercel.app/"
+    },
+    {
+      "source": "/comunidade/:path*",
+      "destination": "https://comunidade-corpos-fit.vercel.app/:path*"
     }
   ],
   "headers": [
@@ -81,7 +94,7 @@
       ]
     },
     {
-      "source": "/((?!pagamento\\.html|admin|painel).*)",
+      "source": "/((?!pagamento\\.html|admin|painel|comunidade).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
